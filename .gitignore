@@ -1,0 +1,18 @@
+# Jupyter and Python
+.ipynb_checkpoints/
+__pycache__/
+*.pyc
+.venv/
+venv/
+.python-version
+
+# Editors and operating systems
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Project data: keep the committed raw files, ignore archives and scratch exports
+project/data/raw/*.zip
+project/data/raw/*.tar.gz
+project/data/processed/*.tmp

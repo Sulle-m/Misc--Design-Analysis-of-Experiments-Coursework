@@ -1,0 +1,12 @@
+# Python 3.12 or later. Install with: pip install -r requirements.txt
+# Course notebooks
+numpy
+scipy
+matplotlib
+jupyterlab
+ipykernel
+# Project: data handling, classifier, regression and ANOVA, experimental designs
+pandas
+scikit-learn
+statsmodels
+pyDOE3
