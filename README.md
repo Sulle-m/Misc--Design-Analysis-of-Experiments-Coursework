@@ -64,7 +64,7 @@ The distributed notebooks were saved with Python 3.10 to 3.14. Any current Pytho
 | `assignments/03-hypothesis-testing/03-1_testing-procedure_task.ipynb` | TestingProcedure.ipynb | 03 > TestingProcedure.ipynb | Golf driver coefficient of restitution, textbook Example 4-7: t-test, z-test, chi-square test on the variance | Not started, no solution published |
 | `assignments/03-hypothesis-testing/03-2_decision-making_task.pdf` | Excercise3(1).pdf | 03 > Excercise3.pdf | Exercise sheet "Decision Making": hypothesis formulation plus Testing 1 to 4 | Not started |
 | `assignments/03-hypothesis-testing/03-2_testing-1_solution.ipynb` | Testing1_solution.ipynb | 03 > Testing1_solution.ipynb | Instructor solution to Testing 1: one-sample proportion z-test, seven-step procedure | Instructor solution |
-| `assignments/03-hypothesis-testing/03-2_testing-2_solution.ipynb` | Testing2_solution.ipynb | 03 > Testing2_solution.ipynb | Instructor solution to Testing 2: one-sample t-test on hardness | Instructor solution, computation cell missing |
+| `assignments/03-hypothesis-testing/03-2_testing-2_solution.ipynb` | Testing2_solution.ipynb | 03 > Testing2_solution.ipynb | Instructor solution to Testing 2: one-sample t-test on hardness | Instructor solution, wrong conclusion, computation cell missing |
 | `assignments/03-hypothesis-testing/03-3_type-ii-error_task.ipynb` | TypeIIError.ipynb | 03 > TypeIIError.ipynb | Type II error for a two-sided z-test, beta versus sample size and mean shift | Not started |
 | `assignments/03-hypothesis-testing/03-3_type-ii-error-1_solution.ipynb` | TypeIIError_solution_task1.ipynb | 03 > TypeIIError solution task1 | Instructor solution to Task 1: beta at n = 10 versus n = 20 | Instructor solution |
 | `assignments/03-hypothesis-testing/03-3_type-ii-error-2_solution.ipynb` | TypeIIError_solution_task2.ipynb | 03 > Type II Error solution task 2 | Instructor solution to Task 2: beta for a mean shift of 2.0 versus 0.5 | Instructor solution |
@@ -79,12 +79,17 @@ The distributed notebooks were saved with Python 3.10 to 3.14. Any current Pytho
 
 ## Known defects in distributed notebooks
 
-These are documented in the guide cell of each notebook and are left unfixed so the instructor files stay verbatim.
+Each notebook's guide cell lists its full set of known issues with recomputed values. The instructor files are left unfixed so they stay verbatim. The defects below change a conclusion or stop the notebook from running, so read them before relying on these solutions for the exam.
 
-- `03-2_testing-2_solution.ipynb`: the computation cell was deleted before saving, so the conclusion cell references undefined names and the notebook cannot be re-run as is.
-- `01-2_visualization-1d_solution.ipynb`: `matplotlib.pyplot` is never imported, so the notebook fails on a fresh kernel.
-- `00-1_python-tasks_solution.ipynb`: the task asks for the smallest array element but the code calls `np.max`, and the plot's axis labels are swapped.
-- `02-1_visualizing-probabilities_solution.ipynb`: sub-task 4, plotting the CDF from the PMF, has no section.
+| Notebook | Defect | Consequence |
+|---|---|---|
+| `03-2_testing-2_solution.ipynb` | The stored conclusion is "Fail to reject". For the stated upper-tailed test the correct values are $t_0 = 2.488$ with 4 degrees of freedom and $P = 0.034$, so $H_0$ is rejected at $\alpha = 0.05$. The computation cell was also deleted before saving. | Wrong decision, and the notebook does not run. The stored output matches a two-sided P-value or the wrong tail. |
+| `03-3_type-ii-error-1_solution.ipynb`, `03-3_type-ii-error-2_solution.ipynb` | $\beta$ is computed from the upper critical value only, ignoring the lower one. | Negligible for $\mu = 53$. For $\mu = 51.5$ the exact two-sided value is 0.903 rather than the printed 0.908. |
+| `01-2_visualization-1d_solution.ipynb` | `matplotlib.pyplot` is never imported. | Fails on a fresh kernel. |
+| `00-1_python-tasks_solution.ipynb` | The task asks for the smallest element, but the code calls `np.max`. The axis labels are also swapped. | The printed value is the maximum. |
+| `01-1_data-summary_solution.ipynb` | The success message prints `np.std(s)`, the uncorrected value, although the check that passed used `ddof=1`. | The displayed number is not the one that matched. |
+| `02-1_visualizing-probabilities_solution.ipynb` | Sub-task 4, the CDF from the PMF, is missing. `stats.gamma.fit` fits a location parameter that is then discarded. | One sub-task is unanswered, and the plotted MLE curve is not the two-parameter fit. |
+| `03-2_testing-1_solution.ipynb` | The P-value comes from a hard-coded `cdf(-1.12)` instead of the computed $z_0$. | The output is 0.1314 instead of 0.1308. The conclusion is unchanged. |
 
 ## Not in this repository
 
