@@ -1,5 +1,12 @@
 {
  "data": {
+  "ad_pass_of": 193,
+  "ad_pass_sensors": [
+   "14",
+   "83",
+   "460",
+   "490"
+  ],
   "ad_ppcc_agreement": 0.7920353982300885,
   "best_fit_counts": {
    "lognormal": 159,
@@ -152,7 +159,11 @@
    "weeks": 11
   },
   "weekly_rate_max": 0.20833333333333334,
-  "weekly_rate_min": 0.015037593984962405
+  "weekly_rate_min": 0.015037593984962405,
+  "weibull_best_skew": {
+   "left": 14,
+   "right": 19
+  }
  },
  "noise": {
   "center_settings": {

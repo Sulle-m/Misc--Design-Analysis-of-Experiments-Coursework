@@ -235,8 +235,10 @@ def probability_plots(rep, R):
     nf = {r["Distribution"]: r for r in N["fits"] if r["Data"] == "fold AUC"}
     rf = [r for r in N["fits"] if r["Data"] == "run AUC"][0]
     rep.para(
-        "With about 1,500 values every formal test detects even small departures, so the plots were read "
-        "comparatively. The practical conclusions are that most sensors are strongly skewed, which favors a tree-based "
+        f"With about 1,560 values per sensor the Anderson-Darling test detects even small departures: only "
+        f"{len(D['ad_pass_sensors'])} of the {D['ad_pass_of']} sensors whose best fit is normal or lognormal pass it at "
+        f"α = 0.05, two of them shown in {R.ref('f:sensors')}. The plots were therefore read comparatively. The practical "
+        "conclusions are that most sensors are strongly skewed, which favors a tree-based "
         "classifier that is insensitive to monotone transformations, and that the normality needed by the later tests "
         "has to be checked on the response itself. The 500 single-fold AUC values of the noise study are nearly "
         f"symmetric (skewness {N['fold_skew']:.2f}) and fit the normal distribution best (A^{{2}} = "
