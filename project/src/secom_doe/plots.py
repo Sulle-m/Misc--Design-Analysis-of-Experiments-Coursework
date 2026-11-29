@@ -108,9 +108,10 @@ def probability_axes(ax, d: dict, dist: str, title: str, xlabel: str, color: str
     ax.set_title(title, loc="left")
     ax.set_xlabel(xlabel)
     ax.set_ylabel("Percent")
-    txt = f"PPCC {d['ppcc']:.4f}\nAD {d['AD']:.2f}"
+    # A² for the Anderson-Darling statistic: "AD" would clash with the A x D interaction
+    txt = f"PPCC {d['ppcc']:.4f}\nA² {d['AD']:.2f}"
     if "AD_p" in d:
-        p_text = "< 0.005" if d["AD_p"] < 0.005 else f"{d['AD_p']:.3f}"
-        txt += f"\nP {p_text}"
+        p_text = "P < 0.005" if d["AD_p"] < 0.005 else f"P = {d['AD_p']:.3f}"
+        txt += f"\n{p_text}"
     ax.text(0.03, 0.97, txt, transform=ax.transAxes, va="top", ha="left", fontsize=7, color=INK,
             bbox=dict(boxstyle="round,pad=0.25", fc="white", ec=GRID, lw=0.5))

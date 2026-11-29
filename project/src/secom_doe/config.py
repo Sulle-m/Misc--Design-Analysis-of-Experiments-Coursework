@@ -65,7 +65,7 @@ FACTORS: tuple[Factor, ...] = (
     Factor("B", "n_trees", "Number of trees", "trees", 100, 600, True, "Trees"),
     Factor("C", "max_leaves", "Maximum leaves per tree", "leaves", 8, 64, True, "Leaves per tree"),
     Factor("D", "top_k", "Sensors kept (top k)", "sensors", 30, 300, True, "Sensors kept"),
-    Factor("E", "fail_weight", "Fail-class weight", "-", 1.0, 14.0, False, "Fail weight"),
+    Factor("E", "fail_weight", "Fail-class weight", "-", 1.0, 14.0, False, "Fail-class weight"),
 )
 LETTERS = tuple(f.letter for f in FACTORS)
 BY_LETTER = {f.letter: f for f in FACTORS}
