@@ -35,6 +35,9 @@ def main():
               "December 2026", "Sulaiman Malik and Julianne Khademian", "Academic year 2026-2027")
     rep.toc("1-2")
     sections.write_body(rep, R)
+    missing = R.uncited()
+    if missing:
+        print("WARNING: appendix items not cited in the body:", ", ".join(missing))
     appendix_plan.write_appendix(rep, R)
     rep.save(DRAFT)
     print(f"wrote {DRAFT}")

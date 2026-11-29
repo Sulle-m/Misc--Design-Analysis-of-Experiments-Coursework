@@ -111,11 +111,11 @@ def add_marked_text(paragraph, text: str, size: float | None = None, bold: bool 
     for part in MARKUP.split(text):
         if not part:
             continue
-        if part.startswith("**"):
+        if MARKUP.fullmatch(part) and part.startswith("**"):
             _add_scripted(paragraph, part[2:-2], bold=True, size=size)
-        elif part.startswith("*"):
+        elif MARKUP.fullmatch(part):
             _add_scripted(paragraph, part[1:-1], bold=bold, italic=True, size=size)
-        else:
+        else:                       # plain text, including a lone "*"
             _add_scripted(paragraph, part, bold=bold, size=size)
     return paragraph
 
@@ -251,12 +251,19 @@ class Report:
     def h3(self, text, numbered=True):
         return self._heading(text, 3, numbered)
 
-    def para(self, text: str, space_after: float = 6, align=None, size=None):
+    def para(self, text: str, space_after: float = 6, align=None, size=None, keep_with_next: bool = False,
+             keep_together: bool = False):
         p = self.doc.add_paragraph(style=self.doc.styles["Normal"])
         add_marked_text(p, text, size=size)
         p.paragraph_format.space_after = Pt(space_after)
         if align == "center":
             p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        elif align == "left":
+            p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+        if keep_with_next:
+            p.paragraph_format.keep_with_next = True
+        if keep_together:
+            p.paragraph_format.keep_together = True
         return p
 
     def bullets(self, items: list[str], numbered: bool = False):
@@ -334,6 +341,9 @@ class Report:
             # repeat the header row when a table breaks across pages
             trPr = t.rows[0]._tr.get_or_add_trPr()
             th = OxmlElement("w:tblHeader"); th.set(qn("w:val"), "true"); trPr.append(th)
+        for row in t.rows:          # never split a row across two pages
+            trPr = row._tr.get_or_add_trPr()
+            cs = OxmlElement("w:cantSplit"); cs.set(qn("w:val"), "true"); trPr.append(cs)
         for i, (_, row) in enumerate(df.iterrows()):
             shade = STRIPE_FILL if i % 2 == 1 else None
             for j, c in enumerate(df.columns):

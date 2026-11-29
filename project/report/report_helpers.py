@@ -70,6 +70,7 @@ class Registry:
     def __init__(self):
         self.items: list[dict] = []
         self.counts = {"Table": 0, "Figure": 0}
+        self.cited: set[str] = set()
 
     def add(self, key: str, kind: str, caption: str, render, section: str):
         self.counts[kind] += 1
@@ -79,8 +80,13 @@ class Registry:
     def ref(self, key: str) -> str:
         for it in self.items:
             if it["key"] == key:
+                self.cited.add(key)
                 return f"{it['kind']} {it['n']}"
         raise KeyError(key)
+
+    def uncited(self) -> list[str]:
+        """Appendix items that the body never cites (the guidelines want every one referred to)."""
+        return [f"{it['kind']} {it['n']} ({it['key']})" for it in self.items if it["key"] not in self.cited]
 
     def refs(self, *keys: str) -> str:
         parts = [self.ref(k) for k in keys]
