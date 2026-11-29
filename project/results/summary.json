@@ -1881,6 +1881,7 @@
    "seed": 2026,
    "stratified": true
   },
+  "chance_top10": 1.7380191693290734,
   "configs": [
    {
     "Configuration": "Default",
@@ -2028,6 +2029,18 @@
    ],
    "diff": 0.07253577106518283,
    "share_positive": 0.9535
+  },
+  "n_flagged_top10": 32,
+  "optimism": {
+   "center_blocks123": 0.720645740413476,
+   "center_confirmed": 0.7109114507473507,
+   "corner_blocks123": 0.7534978864441122,
+   "corner_confirmed": 0.7434771392875407,
+   "partition_effect": 0.009877518411348374,
+   "rsm_confirmed": 0.7361867632493737,
+   "rsm_drop": 0.024127409905117747,
+   "rsm_predicted": 0.7603141731544915,
+   "selection_optimism": 0.014249891493769373
   },
   "paired": {
    "F0": 0.6593192235305203,

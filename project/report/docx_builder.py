@@ -350,6 +350,13 @@ class Report:
                 v = row[c]
                 fill(t.cell(r0 + i, j), "" if (isinstance(v, float) and pd.isna(v)) else v,
                      bold=(bold_first_col and j == 0) or (i in bold_rows), right=col_numeric[j], shade=shade)
+        # keep a short table (up to 20 rows) on one page: every row except the last is kept with the next;
+        # longer tables may break between rows and repeat their header row
+        if n_rows <= 20:
+            for row in t.rows[:-1]:
+                for cell in row.cells:
+                    for par in cell.paragraphs:
+                        par.paragraph_format.keep_with_next = True
         if col_widths_cm:
             grid = t._tbl.tblGrid.findall(qn("w:gridCol"))
             for j, w in enumerate(col_widths_cm):

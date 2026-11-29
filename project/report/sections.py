@@ -346,7 +346,7 @@ def two_multi(rep, R):
         "runs with one fail probability per period, and the data contradict that condition. In the development period "
         f"the fails cluster in time (runs test: {rt['runs']} runs of passes and fails against {rt['expected']:.1f} "
         f"expected, z_{{0}} = {rt['z']:.2f}, {P(rt['P'])}), and the weekly fail rate varies from "
-        f"{pct(D['weekly_rate_min'])} to {pct(D['weekly_rate_max'])} (chi-square test of homogeneity over the "
+        f"{pct(D['weekly_rate_min'])} to {pct(D['weekly_rate_max'])} (chi-square test of homogeneity, "
         f"{wc['weeks']} weeks with at least 20 runs: χ^{{2}} = {wc['chi2']:.1f}, {wc['df']} degrees of freedom, "
         f"{P(wc['P'])}; {R.ref('f:data')}). With the variance inflated by the observed dispersion (factor "
         f"{D['dispersion_phi']:.1f}), the z test gives {P(D['prop_test_p_adj'])}. The two periods do not differ in "
@@ -400,8 +400,8 @@ def regression(rep, R):
         + f". At the best corner ({SC['best_corner_label']}: learning rate 0.02, 100 trees, 8 leaves, 300 sensors, "
         f"fail-class weight 1) the model predicts {a3(bc['fit'])} with 95% CI ({a3(bc['CI low'])}, {a3(bc['CI high'])}) "
         f"and PI ({a3(bc['PI low'])}, {a3(bc['PI high'])}); the observed mean of that treatment, "
-        f"{a3(bc['Observed mean (3 blocks)'])}, lies inside the confidence interval ({R.ref('t:regpred')}). B and E are "
-        "not in the model, so the prediction holds for both of their levels; the cheaper levels were taken. At the "
+        f"{a3(bc['Observed mean (3 blocks)'])}, lies inside the confidence interval ({R.ref('t:regpred')}; B and E are "
+        "not in the model, so their cheaper levels were taken). At the "
         f"center the model predicts {a3(ce['fit'])} (CI {a3(ce['CI low'])} to {a3(ce['CI high'])}) and the observed "
         f"center mean is {a3(ce['Observed mean (3 blocks)'])}, consistent with the absence of curvature. The residuals "
         f"are normal (Anderson-Darling: {P(SC['resid_AD_p'])}) with constant spread against the fitted values "
@@ -475,9 +475,8 @@ def factorial(rep, R):
         "fraction 2^{5-2} with D = AB and E = AC (I = ABD = ACE = BCDE, resolution III) keeps 8 treatments and also finds "
         f"only {' and '.join(sig_q)}. Its main effects are aliased with two-factor interactions, which shows in E: the "
         f"estimate is {q['E']['effect']:+.4f} instead of {gE['effect']:+.4f}, because it contains the AC interaction "
-        f"({gAC['effect']:+.4f}). With small effects and a noisy response, fractionation costs detection power before "
-        "aliasing becomes the main problem: the half fraction would have found the dominant factor with half the runs, "
-        "but only the full design detected A and AC.")
+        f"({gAC['effect']:+.4f}). Here fractionation costs detection power before aliasing becomes the main problem: "
+        "only the full design detected A and AC.")
 
 
 def rsm_section(rep, R):
@@ -528,8 +527,7 @@ def write_rsm(rep, R):
         f"**Central composite design.** Around step {int(best['step'])} a face-centered CCD in A, B, C and D was run in "
         f"the three blocks: 16 factorial, 8 axial and 1 center point, {RSM['n_runs']} runs "
         f"({R.refs('t:ccdlevels', 't:ccdruns')}). A, B and C span their screening half-ranges around their path values "
-        f"(learning rate {lev['A']['-1']:.3f} to {lev['A']['+1']:.2f}, {_g(lev['B']['-1'])} to {_g(lev['B']['+1'])} "
-        f"trees, {_g(lev['C']['-1'])} to {_g(lev['C']['+1'])} leaves) and D spans {_g(lev['D']['-1'])} to "
+        f"(learning rate {lev['A']['-1']:.3f} to {lev['A']['+1']:.2f}) and D spans {_g(lev['D']['-1'])} to "
         f"{_g(lev['D']['+1'])} sensors. In the second-order model with blocks ({R.refs('t:rsmanova', 't:rsmcoef')}) the "
         f"linear terms are significant (f_{{0}} = {an['Linear']['F']:.2f}, {P(an['Linear']['P'])}), carried by A "
         f"({coefs['A']['Coef']:+.4f} per coded unit, {P(coefs['A']['P'])}) and D ({coefs['D']['Coef']:+.4f}, "
@@ -596,16 +594,15 @@ def write_validation(rep, R):
         ("H_{0} is rejected: the optimum ranks the runs better than the default settings." if pr["P"] < 0.05 else
          "H_{0} is not rejected: on fresh partitions the optimum is not better than the default settings.")])
     rep.para(
-        f"Pairing matters here, because the two configurations are strongly correlated across partitions "
-        f"(r = {pr['corr']:.2f}): the two-sample t test that ignores the pairing gives t_{{0}} = {pr['two_sample_t0']:.2f} "
-        f"({P(pr['two_sample_P'])}). But there is no gain to detect. The F test finds no difference in spread "
-        f"(f_{{0}} = {pr['F0']:.2f}, {P(pr['F_P'])}), and neither does the Pitman-Morgan test, which allows for the "
-        f"pairing ({P(pr['pitman_P'])}). Among all six pairs ({R.ref('t:pairs')}), the best factorial corner has the "
-        f"highest mean ({a3(conf['Best factorial corner']['Mean AUC'])}). It beats the optimum by "
+        f"Pairing matters here (r = {pr['corr']:.2f} between the two configurations; the unpaired t test gives "
+        f"t_{{0}} = {pr['two_sample_t0']:.2f}, {P(pr['two_sample_P'])}), but there is no gain to detect. Neither the F "
+        f"test (f_{{0}} = {pr['F0']:.2f}, {P(pr['F_P'])}) nor the Pitman-Morgan test for paired samples "
+        f"({P(pr['pitman_P'])}) finds a difference in spread. Among all six pairs ({R.ref('t:pairs')}), the best "
+        f"factorial corner has the highest mean ({a3(conf['Best factorial corner']['Mean AUC'])}); it beats the optimum by "
         f"{bc_opt['Mean difference']:.3f} (t_{{0}} = {bc_opt['t0']:.2f}, {P(bc_opt['P (two-sided)'])}, below the "
         f"Bonferroni threshold of 0.05/6 = 0.0083) but not the default ({P(bc_def['P (two-sided)'])}), and the design "
-        f"center is clearly worst ({a3(conf['Design center']['Mean AUC'])}). The response surface optimum thus did not "
-        "improve on the best corner of the screening, and none of the tuned settings beats the defaults significantly.")
+        f"center is clearly worst ({a3(conf['Design center']['Mean AUC'])}). The response surface thus did not improve "
+        "on the best corner of the screening, and no tuned setting beats the defaults significantly.")
     rep.para(
         f"**Holdout check.** Fitted once on all {num(D['dev_runs'], 0)} development runs, the four configurations "
         f"scored between {a3(min(h['Holdout AUC'] for h in hold.values()))} and "
@@ -613,8 +610,8 @@ def write_validation(rep, R):
         f"intervals ({R.ref('t:holdout')}, {R.ref('f:roc')}). The single-fit difference between the optimum and the "
         f"default, {hd['diff']:+.3f}, has a paired bootstrap interval of ({hd['ci'][0]:+.3f}, {hd['ci'][1]:+.3f}), which "
         f"reflects the sampling of the {D['holdout_fails']} holdout fails for these two fitted models. To see how much "
-        "the result depends on the particular training runs, every configuration was refitted on 20 random 90% "
-        f"subsamples of the development runs ({R.ref('t:refits')}). Over the refits the design center scores best "
+        "the result depends on the training runs, every configuration was refitted on 20 random 90% subsamples "
+        f"({R.ref('t:refits')}). Over the refits the design center scores best "
         f"({a3(refit['Design center']['Mean holdout AUC'])}), followed by the optimum "
         f"({a3(refit['RSM optimum']['Mean holdout AUC'])}), the default ({a3(refit['Default']['Mean holdout AUC'])}) "
         f"and the best corner ({a3(refit['Best factorial corner']['Mean holdout AUC'])}).")
@@ -640,9 +637,7 @@ def write_validation(rep, R):
         "clustering of the fails in time (Section 4.3) points to a process that changes from week to week. "
         "Cross-validation within one period therefore overstates how well the detector will work in the next one.")
     rep.para(
-        "**Limitations.** This is a computer experiment on one data set. The partitions resample the same "
-        f"{num(D['dev_runs'], 0)} runs, so the cross-validated AUC measures how well the method works within one period, "
-        "and the holdout shows that the difference matters. Three partitions per design point were too few for the "
+        "**Limitations.** This is a computer experiment on one data set. Three partitions per design point were too few for the "
         "response surface: the effect of D varied between them, and the fitted optimum did not survive confirmation. "
         "The sensors are ranked one at a time by an F statistic, which ignores sensors that are informative only in "
         "combination. A time-ordered validation inside the experiment, for example training on earlier and testing on "
@@ -668,10 +663,9 @@ def conclusion(rep, R):
         "returns toward all usable sensors. A low learning rate helps, mainly with small trees. The fail-class weight, "
         "the number of trees and the tree size have no detectable effect within the studied ranges.")
     rep.para(
-        "The design-of-experiments tools showed both their value and their limits. The one-factor study with ten "
-        "partitions settled the effect of D, which three partitions could not because it varied strongly between them. "
-        "The half fraction would have found the dominant factor with half the runs but missed the smaller effects, and "
-        "the quarter fraction confused the fail-class weight with the AC interaction. The response surface on three "
+        "The design-of-experiments tools showed both their value and their limits. Ten partitions settled the effect "
+        "of D, which three could not because it varied strongly between them. Both fractions found only the dominant "
+        "factor, and the quarter fraction confused the fail-class weight with the AC interaction. The response surface on three "
         f"partitions pointed to an optimum (learning rate {opt['learning_rate']:.3f}, {opt['n_trees']:g} trees, "
         f"{opt['max_leaves']:g} leaves, {opt['top_k']:g} sensors) whose predicted AUC of "
         f"{a3(RSM['optimum_prediction']['fit'])} shrank to {a3(conf['RSM optimum']['Mean AUC'])} on fresh partitions: no "

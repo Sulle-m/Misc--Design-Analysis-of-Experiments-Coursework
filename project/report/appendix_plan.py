@@ -389,7 +389,8 @@ def register(R):
         ("C", "t:ofatanova", T, "Single-factor ANOVA (completely randomized view) and randomized complete block ANOVA (partitions as blocks)", t_ofat_anova, dict(font=7.5)),
         ("C", "t:lsd", T, "Fisher least significant difference comparisons of the six levels (α = 0.05)", t_lsd, {}),
         ("C", "t:tests", T, "Summary of the hypothesis tests of Sections 4.3 and 4.7", t_tests_summary, dict(font=7.0, widths=[4.6, 3.5, 2.1, 1.0, 1.6, 2.8])),
-        ("D", "f:ofatreg", F, "Quadratic regression of the AUC on the coded level of sensors kept, with 95% confidence and prediction intervals", "f10_one_factor_regression", dict(width=11.5)),
+        ("D", "f:ofatreg", F, f"{S['ofat']['chosen_model'].capitalize()} regression of the AUC on the coded level of sensors kept "
+                              "(log scale), with 95% confidence and prediction intervals", "f10_one_factor_regression", dict(width=11.5)),
         ("D", "t:ofatreg", T, "Simple linear and quadratic regression of the AUC on the coded level x of sensors kept (ordinary least squares)", t_ofat_regression, dict(font=7.5, widths=[1.6, 6.4, 1.9, 1.9, 1.8, 2.0])),
         ("D", "t:ofatint", T, "Fitted values with 95% confidence intervals (CI) on the mean and prediction intervals (PI) for a new run", t_ofat_intervals, {}),
         ("D", "t:regcoef", T, "Multiple regression of the AUC on the coded factors with block indicators (reduced factorial model, 96 factorial runs)", t_reg_coefs, {}),
