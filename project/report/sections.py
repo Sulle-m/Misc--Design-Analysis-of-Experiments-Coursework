@@ -163,23 +163,30 @@ def setup(rep, R):
 # ================================================================== 3 Results
 def results(rep, R):
     rep.h1("Results")
-    best = SC["best_observed"]
-    worst = SC["worst_observed"]
+    best, worst = SC["best_observed"], SC["worst_observed"]
     rep.para(
-        f"**Noise.** At the center setting the response averaged {a3(N['run_mean'])} over 100 partitions with a standard "
-        f"deviation of {a3(N['run_sd'])}; single folds varied about three times as much ({a3(N['fold_sd'])}) "
-        f"({R.ref('f:noise')}).")
+        f"**Data.** After the repair of the time stamps, {pct(D['dev_fail_rate'])} of the development runs and "
+        f"{pct(D['holdout_fail_rate'])} of the holdout runs failed. The fails are not spread evenly in time: the weekly "
+        f"fail rate ranged from {pct(D['weekly_rate_min'])} to {pct(D['weekly_rate_max'])}, high in late July and "
+        f"August and low in September ({R.ref('f:data')}).")
+    rep.para(
+        f"**Noise.** At the center setting the response averaged {a3(N['run_mean'])} over 100 partitions with a "
+        f"standard deviation of {a3(N['run_sd'])}; single folds varied almost three times as much "
+        f"({a3(N['fold_sd'])}; {R.ref('f:noise')}). With this noise, three blocks of the 2^{{5}} design detect effects "
+        f"of {a3(N['mde_3_blocks'])} AUC with probability 0.90.")
     rep.para(
         f"**Screening.** Over the 99 runs of the factorial the cross-validated AUC ranged from {a3(SC['auc_min'])} to "
-        f"{a3(SC['auc_max'])} ({R.ref('t:design')}). The best treatment, {best['treatment']}, averaged {a3(best['Mean'])} "
-        f"over the three blocks and the worst, {worst['treatment']}, {a3(worst['Mean'])}. All eight best treatments keep "
-        f"300 sensors, and seven of them use no fail-class weighting. The center point ({a3(SC['mean_center'])}) lies "
-        f"well above the average of the corner points ({a3(SC['mean_factorial'])}).")
+        f"{a3(SC['auc_max'])} ({R.ref('t:design')}). The eight best treatments all keep 300 sensors, and six of them use "
+        f"the low learning rate; the best, {best['treatment']}, averaged {a3(best['Mean'])} over the three blocks. The "
+        f"worst treatments keep 30 sensors with the high learning rate (lowest: {worst['treatment']}, "
+        f"{a3(worst['Mean'])}). The center point ({a3(SC['mean_center'])}) matched the average of the corner points "
+        f"({a3(SC['mean_factorial'])}). Training took {[r for r in SC['time_effects'] if r['term'] == 'D'][0]['time factor']:.1f} "
+        f"times longer with 300 than with 30 sensors ({R.ref('t:time')}).")
     o = pd.DataFrame(OF["summary"])
     rep.para(
-        f"**One-factor study.** With the other factors at the center, the AUC rose from {a3(o['Mean'].iloc[0])} with "
-        f"{o['Level'].iloc[0]:g} sensors to {a3(o['Mean'].iloc[-1])} with {o['Level'].iloc[-1]:g}, but flattened beyond "
-        f"about {o['Level'].iloc[-3]:g} sensors ({R.ref('f:ofat')}).")
+        f"**One-factor study.** With the other factors at the center, the AUC rose at every level of D, from "
+        f"{a3(o['Mean'].iloc[0])} with {o['Level'].iloc[0]:g} sensors to {a3(o['Mean'].iloc[-1])} with "
+        f"{o['Level'].iloc[-1]:g}, with smaller gains toward the top ({R.ref('f:ofat')}).")
     results_rsm(rep, R)
 
 
@@ -187,23 +194,23 @@ def results_rsm(rep, R):
     if not RSM or not VAL:
         return
     path = pd.DataFrame(RSM["path"])
-    best_row = path.loc[path["Mean"].idxmax()]
+    best_row = path.loc[path["step"] == RSM["best_step"]].iloc[0]
     opt = RSM["optimum_settings"]
     conf = {r["Configuration"]: r for r in VAL["confirmation"]}
-    hold = {r["Configuration"]: r for r in VAL["holdout"]}
     rep.para(
-        f"**Optimization.** Along the path of steepest ascent the AUC was highest at step {int(best_row['step'])} "
-        f"({best_row['Sensors kept'] if 'Sensors kept' in best_row else best_row['top_k']} sensors, mean "
-        f"{a3(best_row['Mean'])}). The central composite design around that point led to the optimum: learning rate "
+        f"**Optimization.** Along the path of steepest ascent the AUC rose from {a3(path['Mean'].iloc[0])} to "
+        f"{a3(best_row['Mean'])} at step {int(best_row['step'])} ({_g(best_row['top_k'])} sensors). The central "
+        f"composite design around that point gave the optimum inside the region: learning rate "
         f"{opt['learning_rate']:.3f}, {opt['n_trees']:g} trees, {opt['max_leaves']:g} leaves per tree, "
         f"{opt['top_k']:g} sensors and no fail-class weighting, with a predicted cross-validated AUC of "
-        f"{a3(RSM['optimum_prediction']['fit'])}.")
-    rs = [r["Mean holdout AUC"] for r in VAL["refit_summary"]]
+        f"{a3(RSM['optimum_prediction']['fit'])} ({R.ref('f:contours')}).")
+    rs = {r["Configuration"]: r["Mean holdout AUC"] for r in VAL["refit_summary"]}
     rep.para(
         f"**Validation.** On 20 fresh partitions the optimum reached {a3(conf['RSM optimum']['Mean AUC'])}, against "
-        f"{a3(conf['Default']['Mean AUC'])} for the default settings of the classifier ({R.ref('t:confirm')}). On the "
-        f"newest runs every configuration scored lower: over 20 refits the mean holdout AUC was between {min(rs):.3f} "
-        f"and {max(rs):.3f}, with no significant difference between the optimum and the default ({R.ref('t:refits')}).")
+        f"{a3(conf['Default']['Mean AUC'])} for the default settings of the classifier and "
+        f"{a3(conf['Best factorial corner']['Mean AUC'])} for the best corner of the factorial ({R.ref('t:confirm')}). "
+        f"On the newest production runs every configuration scored lower: over 20 refits the mean holdout AUC was "
+        f"{a3(rs['RSM optimum'])} for the optimum and {a3(rs['Default'])} for the default ({R.ref('t:refits')}).")
 
 
 # ================================================================== 4 Statistical analysis
