@@ -82,11 +82,19 @@ def partitions(y: np.ndarray, seed: int):
     return list(skf.split(np.zeros(len(y)), y))
 
 
-def _signature(design: pd.DataFrame, seeds, n_rows: int) -> str:
+def data_fingerprint(X: np.ndarray, y: np.ndarray) -> str:
+    """Hash of the exact data used, so that a change of rows or their order invalidates the cache."""
+    h = hashlib.sha256()
+    h.update(np.ascontiguousarray(np.nan_to_num(X, nan=-9.87654321e99)).tobytes())
+    h.update(np.ascontiguousarray(y).tobytes())
+    return h.hexdigest()[:16]
+
+
+def _signature(design: pd.DataFrame, seeds, X: np.ndarray, y: np.ndarray) -> str:
     payload = {
         "settings": design[list(SETTING_KEYS)].astype(object).where(design[list(SETTING_KEYS)].notna(), None)
         .to_dict(orient="list"),
-        "seeds": list(map(int, seeds)), "n_rows": n_rows, "folds": N_FOLDS,
+        "seeds": list(map(int, seeds)), "data": data_fingerprint(X, y), "folds": N_FOLDS,
         "max_missing": MAX_MISSING, "sklearn": sklearn.__version__,
     }
     return hashlib.sha256(json.dumps(payload, sort_keys=True, default=str).encode()).hexdigest()[:16]
@@ -104,7 +112,7 @@ def evaluate(design: pd.DataFrame, seeds, X: np.ndarray, y: np.ndarray, name: st
     PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
     cache = PROCESSED_DIR / f"{name}_folds.csv"
     meta = PROCESSED_DIR / f"{name}_folds.json"
-    sig = _signature(design, seeds, len(y))
+    sig = _signature(design, seeds, X, y)
     if not force and cache.exists() and meta.exists() and json.loads(meta.read_text()).get("signature") == sig:
         folds = pd.read_csv(cache)
         if verbose:
@@ -116,6 +124,10 @@ def evaluate(design: pd.DataFrame, seeds, X: np.ndarray, y: np.ndarray, name: st
                 for _, row in design.iterrows():
                     settings = {k: row[k] for k in SETTING_KEYS}
                     tasks.append((row["run"], int(seed), f, settings, tr, te))
+        # Run the fits in a random (seeded) order: the AUC does not depend on the order, but the training
+        # time does (four fits share the processor), and a fixed standard order could confound time effects.
+        order = np.random.default_rng(20261129).permutation(len(tasks))
+        tasks = [tasks[i] for i in order]
         t0 = time.perf_counter()
         out = Parallel(n_jobs=n_jobs, batch_size=1)(
             delayed(_fit_score)(X, y, s, tr, te) for (_, _, _, s, tr, te) in tasks)
