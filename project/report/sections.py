@@ -1,0 +1,597 @@
+"""The body of the report: sections 1 to 5 and the references.
+
+The guidelines ask for no theory and no formulas, only the method and its conditions
+(the seven-step procedure for tests), with every figure and table in the appendix.
+All numbers come from results/summary.json.
+"""
+from __future__ import annotations
+
+import numpy as np
+import pandas as pd
+
+from report_helpers import P, S, num, pct, pval, sig
+
+D, N, SC, OF = S["data"], S["noise"], S["screening"], S["ofat"]
+RSM, VAL = S.get("rsm", {}), S.get("validation", {})
+
+
+WORDS = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight", 9: "nine"}
+
+
+def eff(term):
+    for e in SC["effects"]:
+        if e["term"] == term:
+            return e
+    raise KeyError(term)
+
+
+def a3(x):
+    return f"{x:.3f}"
+
+
+def a4(x):
+    return f"{x:.4f}"
+
+
+def seven(rep, title, steps):
+    """Seven-step procedure as a compact numbered list under a bold lead-in."""
+    rep.para(f"**{title}**", space_after=2)
+    labels = ["Parameter of interest", "Null hypothesis", "Alternative hypothesis", "Test statistic",
+              "Reject H_{0} if", "Computation", "Conclusion"]
+    for i, (lab, txt) in enumerate(zip(labels, steps), 1):
+        p = rep.para(f"{i}. *{lab}:* {txt}", space_after=1, size=9.5)
+        p.paragraph_format.left_indent = __import__("docx").shared.Cm(0.6)
+    rep.para("", space_after=2)
+
+
+# ================================================================== 1 Introduction
+def introduction(rep, R):
+    rep.h1("Introduction")
+    rep.para(
+        "Semiconductor manufacturing is monitored by hundreds of sensors, yet only a small share of production runs fails "
+        "the final functional test. Recognizing those runs from sensor data alone saves test capacity and scrap. The SECOM "
+        f"data set records {num(D['sensors'], 0)} anonymized sensor signals for {num(D['runs'], 0)} production runs of one "
+        f"semiconductor process in 2008; {D['fails']} runs ({pct(D['fail_rate'])}) failed the in-house line test "
+        f"({R.ref('t:data')}).")
+    rep.para(
+        "A gradient-boosted tree classifier can rank the runs by their risk of failing. How well it ranks them depends on "
+        "settings that have to be fixed before training, such as the learning rate or the number of trees. These "
+        "hyperparameters are usually tuned by trial and error. In this project the classifier is treated as an "
+        "experimental system instead: five hyperparameters are the factors, the ranking quality of the classifier "
+        "(ROC-AUC) is the response, and the design-of-experiments toolkit of the course is used to find out which "
+        "settings matter, how they interact and where the optimum lies.")
+    rep.para(
+        "The overall objective is to maximize the cross-validated ROC-AUC of the classifier on the older 80% of the "
+        "production runs, and to check that the optimized setting also holds on the newest 20%, which were set aside "
+        "before any experiment was run. Along the way the report covers every analysis required for the project: "
+        "probability plots of a large data set, the response as a function of one factor with error bars and box plots, "
+        "decision making for two and multiple samples, regression with confidence and prediction intervals, a full and "
+        "fractional factorial design in five factors, and the response surface method.")
+
+
+# ================================================================== 2 Experimental set-up
+def setup(rep, R):
+    rep.h1("Experimental set-up")
+    rep.h2("Data and preprocessing")
+    rep.para(
+        f"The runs were sorted by time stamp. The oldest {num(D['dev_runs'], 0)} runs ({D['dev_from']} to {D['dev_to']}, "
+        f"{D['dev_fails']} fails) form the development set on which every designed experiment was carried out. The newest "
+        f"{D['holdout_runs']} runs ({D['holdout_from']} to {D['holdout_to']}, {D['holdout_fails']} fails) were held out "
+        f"and used once, at the very end ({R.ref('t:split')}). Of the {D['sensors']} sensors, {D['sensors_constant']} are "
+        f"constant and {D['sensors_missing_over_50pct']} are missing in more than half of the runs, which leaves "
+        f"{D['sensors_usable']} usable sensors ({R.ref('f:data')}).")
+    rep.para(
+        "Every model fit applies the same preprocessing, learned on its training runs only so that no information from "
+        "the test runs leaks into the model: sensors missing in more than half of the training runs are dropped, the "
+        "remaining missing values are replaced by the sensor median, constant sensors are removed, and the k sensors "
+        "with the largest one-way ANOVA F statistic between passes and fails are kept. The classifier is the "
+        "histogram-based gradient boosting classifier of scikit-learn.")
+    rep.h2("Response variable")
+    rep.para(
+        "The response is the ROC-AUC, the probability that a randomly chosen failed run receives a higher risk score than "
+        "a randomly chosen passed run: 0.5 means guessing and 1 a perfect ranking. A ranking measure suits the problem "
+        "because an engineer would inspect the riskiest runs first. One run of the experiment evaluates one setting on "
+        "one partition of the development set, that is, a random stratified split into five folds of about 251 runs "
+        "with about 18 fails each. Five models are fitted, each on four folds, and the response is the mean AUC on the "
+        "five left-out folds (five-fold cross-validation). A partition is identified by its random seed; different "
+        "partitions are the repetitions of the experiment. Because every setting can be evaluated on exactly the same "
+        "partitions, the partitions were used as blocks.")
+    rep.h2("Factors, levels and fixed variables")
+    rep.para(
+        f"Five factors were studied at the levels of the proposal ({R.ref('t:factors')}): A, the learning rate (0.02 and "
+        "0.2); B, the number of trees (100 and 600); C, the maximum number of leaves per tree (8 and 64); D, the number "
+        "of sensors kept (30 and 300); and E, the weight given to the fail class in training (1 and 14, the latter "
+        "close to the pass-to-fail ratio). The factors act multiplicatively, so they were coded -1 and +1 on a log10 "
+        "scale; the center point is the geometric mean of the two levels (0.063, 245 trees, 23 leaves, 95 sensors, "
+        "weight 3.74). Integer factors were rounded. Held fixed were the minimum of 20 runs per leaf, 255 histogram "
+        "bins, no early stopping and the random seed of the classifier, so that differences between runs are caused "
+        "only by the factors and the partitions.")
+    rep.h2("Experimental plan")
+    total_fits = (5 * (100 + SC["n_runs"] + 60 + 3 * len(RSM.get("path", [])) + RSM.get("n_runs", 0) + 80) + 4
+                  + 4 * VAL.get("refit_test", {}).get("n", 0))
+    rep.para(
+        f"The study was carried out as a sequence of seven experiments, each designed from the results of the previous "
+        f"one ({R.ref('t:plan')}): a noise study of the response at the center setting; the 2^{{5}} full factorial with "
+        "a center point in three blocks, as proposed; a one-factor study of the most influential factor; the path of "
+        "steepest ascent; a central composite design around the best point of the path; confirmation runs on 20 fresh "
+        f"partitions; and the single check on the holdout runs. In total {num(total_fits, 0)} models were fitted. "
+        "In a computer experiment every run is deterministic for a given setting and partition, so the order of the "
+        "runs cannot affect the result and randomization of the run order is not needed; the random choice of the "
+        "partitions takes over its role. The analysis was done in Python (scikit-learn, statsmodels, SciPy) with "
+        "the textbook methods; all code, data and notebooks are in the project repository. AI assistance (Claude) was "
+        "used for coding and for checking the analysis, as declared in the proposal.")
+
+
+# ================================================================== 3 Results
+def results(rep, R):
+    rep.h1("Results")
+    best = SC["best_observed"]
+    worst = SC["worst_observed"]
+    rep.para(
+        f"**Noise.** At the center setting the response averaged {a3(N['run_mean'])} over 100 partitions with a standard "
+        f"deviation of {a3(N['run_sd'])}; single folds varied about three times as much ({a3(N['fold_sd'])}) "
+        f"({R.ref('f:noise')}).")
+    rep.para(
+        f"**Screening.** Over the 99 runs of the factorial the cross-validated AUC ranged from {a3(SC['auc_min'])} to "
+        f"{a3(SC['auc_max'])} ({R.ref('t:design')}). The best treatment, {best['treatment']}, averaged {a3(best['Mean'])} "
+        f"over the three blocks and the worst, {worst['treatment']}, {a3(worst['Mean'])}. All eight best treatments keep "
+        f"300 sensors, and seven of them use no fail-class weighting. The center point ({a3(SC['mean_center'])}) lies "
+        f"well above the average of the corner points ({a3(SC['mean_factorial'])}).")
+    o = pd.DataFrame(OF["summary"])
+    rep.para(
+        f"**One-factor study.** With the other factors at the center, the AUC rose from {a3(o['Mean'].iloc[0])} with "
+        f"{o['Level'].iloc[0]:g} sensors to {a3(o['Mean'].iloc[-1])} with {o['Level'].iloc[-1]:g}, but flattened beyond "
+        f"about {o['Level'].iloc[-3]:g} sensors ({R.ref('f:ofat')}).")
+    results_rsm(rep, R)
+
+
+def results_rsm(rep, R):
+    if not RSM or not VAL:
+        return
+    path = pd.DataFrame(RSM["path"])
+    best_row = path.loc[path["Mean"].idxmax()]
+    opt = RSM["optimum_settings"]
+    conf = {r["Configuration"]: r for r in VAL["confirmation"]}
+    hold = {r["Configuration"]: r for r in VAL["holdout"]}
+    rep.para(
+        f"**Optimization.** Along the path of steepest ascent the AUC was highest at step {int(best_row['step'])} "
+        f"({best_row['Sensors kept'] if 'Sensors kept' in best_row else best_row['top_k']} sensors, mean "
+        f"{a3(best_row['Mean'])}). The central composite design around that point led to the optimum: learning rate "
+        f"{opt['learning_rate']:.3f}, {opt['n_trees']:g} trees, {opt['max_leaves']:g} leaves per tree, "
+        f"{opt['top_k']:g} sensors and no fail-class weighting, with a predicted cross-validated AUC of "
+        f"{a3(RSM['optimum_prediction']['fit'])}.")
+    rs = [r["Mean holdout AUC"] for r in VAL["refit_summary"]]
+    rep.para(
+        f"**Validation.** On 20 fresh partitions the optimum reached {a3(conf['RSM optimum']['Mean AUC'])}, against "
+        f"{a3(conf['Default']['Mean AUC'])} for the default settings of the classifier ({R.ref('t:confirm')}). On the "
+        f"newest runs every configuration scored lower: over 20 refits the mean holdout AUC was between {min(rs):.3f} "
+        f"and {max(rs):.3f}, with no significant difference between the optimum and the default ({R.ref('t:refits')}).")
+
+
+# ================================================================== 4 Statistical analysis
+def analysis_section(rep, R):
+    rep.h1("Statistical analysis and discussion")
+    probability_plots(rep, R)
+    one_factor(rep, R)
+    two_multi(rep, R)
+    regression(rep, R)
+    factorial(rep, R)
+    rsm_section(rep, R)
+    validation_section(rep, R)
+
+
+def probability_plots(rep, R):
+    rep.h2("Probability plots of a large data set")
+    c = D["best_fit_counts"]
+    fits = {(r["Sensor"], r["Distribution"]): r for r in D["pick_fits"]}
+    p = D["picks"]
+    rep.para(
+        f"The sensor readings are the large data set: {D['eligible_sensors']} sensors have at least 99% of their "
+        f"{num(D['runs'], 0)} readings present, only positive values (required for the lognormal and Weibull scales) and "
+        "at least 300 distinct values. For each of them a normal, a lognormal and a two-parameter Weibull distribution "
+        "were fitted, and each fit was judged by the straightness of its probability plot (textbook Chapter 3), "
+        "measured by the probability plot correlation coefficient (PPCC), and by the Anderson-Darling statistic (AD). "
+        f"The lognormal distribution fits best for {c['lognormal']} sensors, the normal for {c['normal']} and the "
+        f"Weibull for {c['weibull']} ({R.ref('f:sensors')}, {R.ref('t:sensorfits')}). Sensor {p['normal']} is "
+        f"symmetric and normal (AD {fits[(p['normal'], 'normal')]['AD']:.2f}, P = "
+        f"{pval(fits[(p['normal'], 'normal')]['AD P-value'])}); sensor {p['lognormal']} is right-skewed and becomes "
+        f"straight only on the log scale (lognormal AD {fits[(p['lognormal'], 'lognormal')]['AD']:.2f} against "
+        f"{fits[(p['lognormal'], 'normal')]['AD']:.1f} for the normal); sensor {p['weibull']} is slightly left-skewed and "
+        f"is described best by the Weibull distribution (AD {fits[(p['weibull'], 'weibull')]['AD']:.2f} against "
+        f"{fits[(p['weibull'], 'normal')]['AD']:.2f} for the normal and {fits[(p['weibull'], 'lognormal')]['AD']:.1f} for "
+        "the lognormal).")
+    nf = {r["Distribution"]: r for r in N["fits"] if r["Data"] == "fold AUC"}
+    rf = [r for r in N["fits"] if r["Data"] == "run AUC"][0]
+    rep.para(
+        "With about 1,500 values every formal test detects even small departures, so the plots were read "
+        "comparatively. The practical conclusions are that most sensors are strongly skewed, which favors a tree-based "
+        "classifier that is insensitive to monotone transformations, and that the normality needed by the later tests "
+        "has to be checked on the response itself. The 500 single-fold AUC values of the noise study "
+        f"({R.ref('f:noise')}) are slightly left-skewed (skewness {N['fold_skew']:.2f}) but fit the normal distribution "
+        f"best (AD {nf['normal']['AD']:.2f}, {P(nf['normal']['AD P-value'])}), clearly better than the lognormal "
+        f"and Weibull. The run response, the mean of five folds, is accepted as normal (AD {rf['AD']:.2f}, "
+        f"{P(rf['AD P-value'])}), so normal-theory methods apply. Averaging the five folds reduced the standard "
+        f"deviation by a factor {N['sd_reduction']:.2f}, more than the factor 2.24 expected for independent folds, because "
+        "the five test folds of a partition are complementary. With the run-to-run standard deviation of the noise "
+        f"study, the 2^{{5}} design in three blocks detects an effect of {a3(N['mde_3_blocks'])} AUC with probability 0.90.")
+
+
+def one_factor(rep, R):
+    rep.h2("Response as a function of one factor")
+    o = pd.DataFrame(OF["summary"])
+    rep.para(
+        "The number of sensors kept (D), the factor with the largest effect in the screening, was set to six levels "
+        "equally spaced on the log scale between 30 and 300 while the other factors stayed at the center. Every level "
+        f"was evaluated on the same ten partitions ({R.ref('f:ofat')}, {R.ref('t:ofatsum')}). The error bars (95% "
+        "confidence intervals on the mean) and the box plots show the same picture: a steep rise up to about 120 "
+        "sensors and a plateau after it. The box plots also show that the spread between partitions is similar at most "
+        "levels (it is smallest at 75 sensors), and the thin lines, one per partition, show that a partition that is "
+        "hard at one level tends to be hard at the others, which is why the partitions should be treated as blocks.")
+
+
+def two_multi(rep, R):
+    rep.h2("Decision making for two and multiple samples")
+    t = OF["two_sample"]
+    crd, rcbd = pd.DataFrame(OF["crd"]), pd.DataFrame(OF["rcbd"])
+    rep.para(
+        f"All tests use α = 0.05 and the seven-step procedure of the textbook (Chapters 4 and 5); a summary is "
+        f"given in {R.ref('t:tests')}. The first two compare the extreme levels of the one-factor study, "
+        f"{t['high_level']:g} and {t['low_level']:g} sensors, ten partitions each.")
+    seven(rep, "F test on the ratio of two variances", [
+        f"the variances σ_{{1}}^{{2}} and σ_{{2}}^{{2}} of the AUC with {t['high_level']:g} and {t['low_level']:g} sensors.",
+        "σ_{1}^{2} = σ_{2}^{2}.", "σ_{1}^{2} is not equal to σ_{2}^{2}.",
+        "the ratio of the sample variances, F distribution with 9 and 9 degrees of freedom; requires normal populations "
+        f"(Anderson-Darling: {P(t['high_AD_p'])} and {P(t['low_AD_p'])}).",
+        f"P < 0.05, equivalently f_{{0}} < {t['F_crit'][0]:.3f} or f_{{0}} > {t['F_crit'][1]:.3f}.",
+        f"s_{{1}} = {a4(t['sd_high'])}, s_{{2}} = {a4(t['sd_low'])}, f_{{0}} = {t['F0']:.3f}, {P(t['F_P'])}.",
+        "H_{0} is not rejected. The 30-sensor sample fails the normality check because of two outlying partitions, "
+        "and the F test is sensitive to non-normality, so this conclusion is approximate; the paired t test below "
+        "needs only normal differences and is the more reliable comparison."])
+    seven(rep, "Paired t test on the difference in means", [
+        f"the mean difference μ_{{D}} in AUC between {t['high_level']:g} and {t['low_level']:g} sensors on the same partition.",
+        "μ_{D} = 0.", "μ_{D} is not equal to 0.",
+        "the paired t statistic of the ten differences, t distribution with 9 degrees of freedom; requires "
+        f"approximately normal differences (Anderson-Darling test of the differences: {P(t['diff_AD_p'])}).",
+        "P < 0.05.",
+        f"mean difference {a4(t['mean_diff'])}, standard deviation {a4(t['sd_diff'])}, t_{{0}} = {t['t_paired']:.2f}, "
+        f"{P(t['P_paired'])}; 95% confidence interval ({a4(t['ci_diff_paired'][0])}, {a4(t['ci_diff_paired'][1])}).",
+        f"H_{{0}} is rejected: keeping {t['high_level']:g} sensors instead of {t['low_level']:g} raises the AUC by about "
+        f"{t['mean_diff']:.3f}."])
+    rep.para(
+        f"The pooled two-sample t test, which ignores the pairing, also rejects (t_{{0}} = {t['t_pooled']:.2f}, 18 degrees "
+        f"of freedom, {P(t['P_pooled'])}). Pairing raised the test statistic from {t['t_pooled']:.1f} to "
+        f"{t['t_paired']:.1f} because the two AUC values of one partition are correlated (r = {t['corr']:.2f}); with only "
+        "nine degrees of freedom instead of 18, both P-values end up below 0.0001.")
+    r1, r2 = crd.iloc[0], rcbd.iloc[0]
+    blk = rcbd.iloc[1]
+    mse1, mse2 = crd.iloc[1]["MS"], rcbd.iloc[2]["MS"]
+    seven(rep, "Randomized complete block ANOVA of the six levels", [
+        "the mean AUC at the six levels of sensors kept.",
+        "all six level means are equal.", "at least two level means differ.",
+        "the ratio of the treatment mean square to the error mean square, F distribution with "
+        f"{int(r2['DF'])} and {int(rcbd.iloc[2]['DF'])} degrees of freedom; the ten partitions are the blocks; requires "
+        "normal errors with constant variance and no treatment-by-block interaction.",
+        "P < 0.05.",
+        f"f_{{0}} = {r2['F']:.2f}, {P(r2['P'])}; the block effect has f_{{0}} = {blk['F']:.2f}, {P(blk['P'])} "
+        f"({R.ref('t:ofatanova')}).",
+        "H_{0} is rejected: the number of sensors kept changes the mean AUC."])
+    rep.para(
+        f"The completely randomized one-way ANOVA reaches the same decision (f_{{0}} = {r1['F']:.2f}, {P(r1['P'])}), "
+        f"but blocking reduced the error mean square from {mse1:.6f} to {mse2:.6f}, a {100 * (1 - mse2 / mse1):.0f}% "
+        "reduction, because the partition-to-partition variation is removed from the error. Fisher's least "
+        f"significant difference ({a4(OF['lsd'])}, {OF['lsd_df']} degrees of freedom) separates "
+        f"{OF['lsd_pairs_significant']} of the {OF['lsd_pairs_total']} pairs of levels ({R.ref('t:lsd')}); the levels "
+        "from 119 sensors upward cannot be distinguished, which confirms the plateau.")
+    rep.para(
+        f"A two-proportion z test shows that the fail rate itself is not stable in time: {pct(D['dev_fail_rate'])} in the "
+        f"development period against {pct(D['holdout_fail_rate'])} in the holdout period (z_{{0}} = {D['prop_test_z0']:.2f}, "
+        f"{P(D['prop_test_p'])}, H_{{0}}: equal proportions rejected). The holdout period is therefore not a "
+        "random sample of the same process state, a point that returns in the validation.")
+
+
+def regression(rep, R):
+    rep.h2("Regression with confidence and prediction intervals")
+    lin, quad = OF["linear"], OF["quadratic"]
+    cq = {c["Term"]: c for c in quad["coefficients"]}
+    b1, b2 = cq["x (coded level)"]["Coef"], cq["x squared"]["Coef"]
+    x_peak = -b1 / (2 * b2)
+    k_peak = 95 * 10 ** (0.5 * x_peak)
+    ints = {r["Level"]: r for r in OF["intervals"]}
+    i300 = ints[300.0] if 300.0 in ints else list(ints.values())[-1]
+    rep.para(
+        "**Single regression.** The AUC of the one-factor study was regressed on the coded level x of sensors kept "
+        f"(-1 for 30, +1 for 300 sensors; textbook Chapter 6). The straight line explains {100 * lin['R2']:.0f}% of the "
+        f"variation and its lack-of-fit test, which uses the replicates at each level as pure error, does not reject "
+        f"({P(lin['lof']['P'])}). Adding a quadratic term raises R^{{2}} to {100 * quad['R2']:.0f}%, and the t test "
+        f"on its coefficient rejects H_{{0}}: β_{{2}} = 0 (t_{{0}} = {cq['x squared']['T']:.2f}, "
+        f"{P(cq['x squared']['P'])}). The quadratic model was therefore retained ({R.ref('t:ofatreg')}); the "
+        f"F test for significance of regression gives f_{{0}} = {quad['F']:.1f} ({P(quad['F_P'])}). Its maximum lies "
+        f"at x = {x_peak:.2f}, about {k_peak:.0f} sensors, just beyond the studied range. At 300 sensors the model "
+        f"predicts a mean AUC of {a3(i300['fit'])} with a 95% confidence interval of ({a3(i300['CI low'])}, "
+        f"{a3(i300['CI high'])}); a single new partition is expected within the 95% prediction interval "
+        f"({a3(i300['PI low'])}, {a3(i300['PI high'])}) ({R.ref('f:ofatreg')}, {R.ref('t:ofatint')}). The prediction "
+        f"interval is {(i300['PI high'] - i300['PI low']) / (i300['CI high'] - i300['CI low']):.1f} times as wide as the "
+        "confidence interval because it includes the partition-to-partition variation of a single run.")
+    rg = SC["regression"]
+    preds = {r["Point"].split(" ")[0]: r for r in SC["predictions"]}
+    bc, ce = preds["best"], preds["center"]
+    rep.para(
+        "**Multiple regression.** The reduced model of the factorial (Section 4.5) was refitted as a multiple regression "
+        "of the AUC on the coded factors, using the 96 factorial runs and leaving the blocks out so that the error "
+        f"includes the partition-to-partition variation and the prediction interval applies to a new partition "
+        f"({R.ref('t:regcoef')}, {R.ref('t:reganova')}). The model has {rg['p'] - 1} terms, R^{{2}} = {100 * rg['R2']:.1f}%, "
+        f"adjusted R^{{2}} = {100 * rg['R2_adj']:.1f}% and predicted R^{{2}} = {100 * rg['R2_pred']:.1f}%; the F test for "
+        f"significance of regression gives f_{{0}} = {rg['F']:.1f} with {rg['F_df1']} and {rg['F_df2']} degrees of "
+        f"freedom ({P(rg['F_P'])}). At the best corner ({SC['best_corner_label']}) it predicts {a3(bc['fit'])} with "
+        f"95% CI ({a3(bc['CI low'])}, {a3(bc['CI high'])}) and PI ({a3(bc['PI low'])}, {a3(bc['PI high'])}); the "
+        f"observed mean of that treatment, {a3(bc['Observed mean (3 blocks)'])}, lies inside the confidence interval "
+        f"({R.ref('t:regpred')}). At the center the model predicts {a3(ce['fit'])}, but the observed center mean is "
+        f"{a3(ce['Observed mean (3 blocks)'])}, far outside the confidence interval ({a3(ce['CI low'])}, "
+        f"{a3(ce['CI high'])}): a model with only linear and interaction terms cannot represent the middle of the "
+        "region, which the curvature test of the next section confirms formally.")
+
+
+def factorial(rep, R):
+    rep.h2("Full and fractional factorial design")
+    gD, gE = eff("D"), eff("E")
+    ad, bd, ac, abc = eff("AD"), eff("BD"), eff("AC"), eff("ABC")
+    an = {r["Source"]: r for r in SC["anova_grouped"]}
+    rep.para(
+        f"The 2^{{5}} design with a center point was run in three blocks, 99 runs in all ({R.ref('t:design')}). The 31 "
+        "effects were estimated with contrasts and tested with an ANOVA that contains, in this order, the blocks, the "
+        f"31 effects and a single-degree-of-freedom curvature term ({R.ref('t:effects')}, {R.ref('t:anova')}; "
+        f"textbook Chapter 7). The error mean square, {SC['mse']:.6f} on {SC['df_error']} degrees of freedom, gives a "
+        f"standard error of {SC['se_effect']:.4f} for every effect. Six effects are significant at α = 0.05; the "
+        f"normal probability plot and the Pareto chart single out the same ones ({R.ref('f:effects')}):")
+    rep.bullets([
+        f"**D, sensors kept:** +{gD['effect']:.4f} (t_{{0}} = {gD['T']:.1f}), {gD['% contribution']:.0f}% of the total "
+        "variation. Ranking the sensors and keeping more of them is by far the most important decision.",
+        f"**E, fail-class weight:** {gE['effect']:.4f} ({P(gE['P'])}). Weighting the rare fails more heavily makes "
+        "the ranking worse. A likely explanation is that the trees then concentrate on the roughly 74 fails of each training set "
+        "and overfit them, while ROC-AUC, which depends only on the order of the scores, gains nothing from the shift "
+        "of the decision threshold that weighting is meant to produce.",
+        f"**AD, BD, AC:** +{ad['effect']:.4f}, +{bd['effect']:.4f} and +{ac['effect']:.4f}. A higher learning rate and "
+        "more trees help a little when many sensors are kept and hurt when few are kept, and a higher learning rate "
+        f"hurts with small trees but not with large ones ({R.ref('f:inter')}).",
+        f"**ABC:** {abc['effect']:.4f} ({P(abc['P'])}), the only significant interaction of higher order. It is "
+        "borderline, and with 31 tests about 1.5 false positives are expected by chance; it was kept in the reduced "
+        "model together with the lower-order terms it contains (hierarchy).",
+    ])
+    rep.para(
+        f"The learning rate, the number of trees and the number of leaves have no significant main effect "
+        f"({R.ref('f:main')}): their influence depends entirely on the other factors. The blocks are highly significant "
+        f"(f_{{0}} = {SC['block_F']:.1f}, {P(SC['block_P'])}), so blocking removed a large source of variation. "
+        f"The curvature test compares the center point with the average of the corners: {a3(SC['mean_center'])} "
+        f"against {a3(SC['mean_factorial'])}, f_{{0}} = {SC['curvature_F']:.1f}, {P(SC['curvature_P'])}. "
+        "H_{0} (no curvature) is rejected, so the response surface bends inside the region and a second-order model "
+        "is needed to locate the optimum. The reduced model with the significant terms and their parents "
+        f"({', '.join(SC['selected_terms'])}) shows no lack of fit (f_{{0}} = {SC['lof_F']:.2f}, {P(SC['lof_P'])}; "
+        f"{R.ref('t:anovared')}); its residuals with blocks are normal (AD {SC['resid_AD']:.2f}, "
+        f"{P(SC['resid_AD_p'])}) and show constant spread against the fitted values and the blocks "
+        f"({R.ref('f:resid')}). As a secondary response, the training time is driven almost entirely by D: keeping "
+        f"300 instead of 30 sensors multiplies it by about {[r for r in SC['time_effects'] if r['term'] == 'D'][0]['time factor']:.1f} "
+        f"({R.ref('t:time')}).")
+    half = {r["term"]: r for r in SC["half"]}
+    q = {r["term"]: r for r in SC["quarter"]}
+    sig_half = [t for t, r in half.items() if r["P"] < 0.05]
+    important = [t for t in SC["significant_terms"] if len(t) <= 2]
+    found = [t for t in important if t in sig_half]
+    extra = [t for t in sig_half if t not in important]
+    extra_txt = (f"plus {' and '.join(extra)} with P-values just below 0.05 "
+                 f"({', '.join(P(half[t]['P']) for t in extra)}), which the full design does not confirm. These "
+                 "borderline results are the price of halving the runs and the error degrees of freedom "
+                 f"({SC['half_error_df']} instead of {SC['df_error']})") if extra else "and nothing else"
+    missed = [t for t in important if t not in sig_half]
+    rep.para(
+        "**Fractional factorials.** The same data were re-analyzed as if only a fraction had been run "
+        f"({R.ref('t:fractions')}, {R.ref('f:fractions')}). The half fraction 2^{{5-1}} with generator E = ABCD "
+        "(I = ABCDE, resolution V) uses 16 of the 32 treatments; main effects are aliased with four-factor "
+        "interactions and two-factor interactions with three-factor interactions, which are small here. It finds "
+        f"{'all ' + WORDS[len(important)] if not missed else WORDS[len(found)] + ' of the ' + WORDS[len(important)]} important main effects and two-factor "
+        f"interactions of the full design ({', '.join(found)}) {extra_txt}. The quarter fraction 2^{{5-2}} with D = AB and E = AC "
+        "(resolution III) uses 8 treatments, and its main effects are aliased with two-factor interactions. It still "
+        f"finds D, but E is no longer significant ({P(q['E']['P'])}) because its estimate is mixed with the AC "
+        f"interaction, and B appears with an effect of {q['B']['effect']:+.4f} although its own effect is zero: the "
+        "estimate mixes B with its aliases, chiefly the AD interaction. With active two-factor interactions, the "
+        "resolution V half fraction is the smallest regular fraction that keeps all main effects and two-factor "
+        "interactions free of each other, and it would have led to the same conclusions with half the runs.")
+
+
+def rsm_section(rep, R):
+    rep.h2("Response surface method")
+    if not RSM:
+        return
+    write_rsm(rep, R)
+
+
+def validation_section(rep, R):
+    rep.h2("Validation and discussion")
+    if not VAL:
+        return
+    write_validation(rep, R)
+
+
+def write_rsm(rep, R):
+    path = pd.DataFrame(RSM["path"])
+    first, last = path.iloc[0], path.iloc[-1]
+    coefs = {c["Term"]: c for c in RSM["coefficients"]}
+    an = {r["Source"]: r for r in RSM["anova"]}
+    lev = {r["Factor"]: r for r in RSM["levels"]}
+    opt, pr = RSM["optimum_settings"], RSM["optimum_prediction"]
+    xs = RSM["stationary_point"]
+    lam = RSM["eigenvalues"]
+    sc = {c["Term"]: c["Coef"] for c in SC["coefficients"]}
+    max_other = max(abs(sc.get(t, 0.0)) for t in ("A", "B", "C"))
+    dip = path.loc[path["Mean"].idxmin()]
+    rep.para(
+        "The curvature found in the screening calls for a second-order model and the response surface method "
+        "(textbook Chapter 7). The fail-class weight was fixed at 1, its better level: weighting lowers the AUC, and a "
+        "weight below 1 would discount the rare fails.")
+    rep.para(
+        "**Steepest ascent.** At the design center the gradient of the reduced model points almost only along D "
+        f"(coefficient {sc['D']:.4f} against at most {max_other:.4f} for A, B and C). With a base step of 0.25 coded "
+        "units of D, a factor 1.33 in the number of sensors, seven points were run in the three blocks "
+        f"({R.ref('t:path')}, {R.ref('f:path')}). The mean AUC rose from {a3(first['Mean'])} at "
+        f"{float(first['top_k']):g} sensors to {a3(last['Mean'])} with all {D['sensors_usable']} usable sensors. The dip "
+        f"at step {int(dip['step'])} comes from a single partition. The path ends there, because no more sensors are "
+        "available.")
+    rep.para(
+        "**Central composite design.** Around the end of the path a face-centered central composite design in A, B, C "
+        "and D was run in the three blocks: 16 factorial, 8 axial and 1 center point, 75 runs "
+        f"({R.ref('t:ccdlevels')}, {R.ref('t:ccdruns')}). A, B and C kept their screening ranges; D ran from "
+        f"{lev['D']['-1']:g} to {lev['D']['+1']:g} sensors, so that the upper axial point stays within the available "
+        "sensors. The face-centered layout keeps every point inside these limits and still gives each factor three "
+        f"levels. In the second-order model with blocks ({R.ref('t:rsmanova')}, {R.ref('t:rsmcoef')}) the linear terms "
+        f"are significant (f_{{0}} = {an['Linear']['F']:.2f}, {P(an['Linear']['P'])}), carried entirely by D "
+        f"({coefs['D']['Coef']:+.4f} per coded unit, {P(coefs['D']['P'])}). The square terms ({P(an['Square']['P'])}), "
+        f"the interactions ({P(an['Interaction']['P'])}) and the lack of fit ({P(RSM['lof_P'])}) are far from "
+        f"significant, and the residuals are normal (AD {RSM['resid_AD']:.2f}, {P(RSM['resid_AD_p'])}; "
+        f"{R.ref('f:path')}). Within this region A, B and C have no detectable effect: the AD, BD and AC interactions "
+        "of the screening act mainly when few sensors are kept, and the curvature of the screening came mainly from the "
+        "saturation of D that the one-factor study showed.")
+    rep.para(
+        f"**Canonical analysis and optimum.** The stationary point of the fitted surface lies far outside the region "
+        f"(coded B = {xs[1]:.1f} and D = {xs[3]:.1f}) and the eigenvalues have mixed signs ({min(lam):.4f} to "
+        f"{max(lam):+.4f}), so it is a saddle point without practical meaning ({R.ref('t:optimum')}). The fitted "
+        f"surface is a nearly flat plateau that rises gently toward more sensors ({R.ref('f:contours')}). The optimum "
+        f"is therefore the highest predicted point inside the region, found numerically: learning rate "
+        f"{opt['learning_rate']:.3f}, {opt['n_trees']:g} trees, {opt['max_leaves']:g} leaves per tree, all "
+        f"{opt['top_k']:g} usable sensors and no fail-class weight. The predicted cross-validated AUC is "
+        f"{a3(pr['fit'])}, with 95% CI ({a3(pr['CI low'])}, {a3(pr['CI high'])}) and, for a run on a new partition, "
+        f"95% PI ({a3(pr['PI low'])}, {a3(pr['PI high'])}). Because A, B and C do not matter on the plateau, the choice "
+        "among them can follow cost, and the selected point is also the cheapest to train: the fewest and the smallest "
+        f"trees ({R.ref('t:time')}).")
+
+
+def write_validation(rep, R):
+    conf = {r["Configuration"]: r for r in VAL["confirmation"]}
+    hold = {r["Configuration"]: r for r in VAL["holdout"]}
+    pr = VAL["paired"]
+    pred = RSM["optimum_prediction"]
+    opt_c, def_c = conf["RSM optimum"], conf["Default"]
+    better = pr["P"] < 0.05
+    rep.para(
+        "The optimum was selected on partitions 1 to 3, so its response there is optimistic. Four configurations were "
+        f"therefore evaluated on 20 partitions that played no role in the search ({R.ref('t:valcfg')}, "
+        f"{R.ref('t:confirm')}, {R.ref('f:confirm')}): the default settings of the classifier (learning rate 0.1, 100 "
+        "trees, 31 leaves, all sensors, no weighting), the design center, the best corner of the factorial and the "
+        f"response-surface optimum. The optimum reached a mean AUC of {a3(opt_c['Mean AUC'])} (95% CI "
+        f"{a3(opt_c['CI low'])} to {a3(opt_c['CI high'])}), close to the predicted {a3(pred['fit'])}, and "
+        f"{'all' if VAL['rsm_pi_coverage'] == 1 else round(20 * VAL['rsm_pi_coverage'])} of the 20 runs fell inside the 95% prediction interval of the "
+        "response-surface model.")
+    seven(rep, "Paired t test, optimum versus default configuration", [
+        "the mean difference μ_{D} in cross-validated AUC between the optimum and the default on the same partition.",
+        "μ_{D} = 0.", "μ_{D} > 0 (the optimum is better).",
+        f"the paired t statistic of the 20 differences, t distribution with {pr['df']} degrees of freedom; requires "
+        "approximately normal differences.",
+        f"P < 0.05, equivalently t_{{0}} > {pr['t_crit_one_sided']:.3f}.",
+        f"mean difference {pr['mean_diff']:+.4f}, standard deviation {pr['sd_diff']:.4f}, t_{{0}} = {pr['t0']:.2f}, "
+        f"{P(pr['P'])}; 95% CI on the difference ({pr['ci_diff'][0]:+.4f}, {pr['ci_diff'][1]:+.4f}); the optimum "
+        f"scored higher on {pr['wins']} of the 20 partitions.",
+        ("H_{0} is rejected: the optimum ranks the runs better than the default settings." if better else
+         "H_{0} is not rejected: on fresh partitions the optimum cannot be distinguished from the default settings.")])
+    f_txt = (f"An F test finds no difference in the spread of the two configurations (f_{{0}} = {pr['F0']:.2f}, "
+             f"{P(pr['F_P'])}). ") if pr["F_P"] >= 0.05 else (
+             f"An F test finds a difference in the spread of the two configurations (f_{{0}} = {pr['F0']:.2f}, "
+             f"{P(pr['F_P'])}). ")
+    rep.para(
+        f_txt + (
+            f"The gain is small, {pr['mean_diff']:.3f} AUC, but consistent across partitions. Pairing was essential: a "
+            f"two-sample t test that ignores the partitions would not have detected it (t_{{0}} = "
+            f"{pr['two_sample_t0']:.2f}, {P(pr['two_sample_P'])}), because the partition-to-partition variation is "
+            "larger than the difference between the configurations. The default already keeps all sensors and uses no "
+            "class weighting, the two choices that the experiments identified as important; the remaining gain comes "
+            "from the boosting settings."
+            if better else
+            "This is a useful negative result. The default configuration already keeps all sensors and uses no class "
+            "weighting, and the experiments showed that these two choices are the ones that matter. The remaining "
+            "hyperparameters lie on a plateau where they make no detectable difference."))
+    rf = VAL["refit_test"]
+    rs = {r["Configuration"]: r for r in VAL["refit_summary"]}
+    means = [r["Mean holdout AUC"] for r in VAL["refit_summary"]]
+    drop = np.mean([conf[c]["Mean AUC"] for c in conf]) - np.mean(means)
+    catch = {c: hold[c]["Fails caught in top 10%"] for c in hold}
+    rep.para(
+        f"**Holdout check.** Fitted once on all 1,254 development runs, the default scored "
+        f"{a3(hold['Default']['Holdout AUC'])} and the optimum {a3(hold['RSM optimum']['Holdout AUC'])} on the 313 "
+        f"newest runs ({R.ref('t:holdout')}, {R.ref('f:roc')}). With only {D['holdout_fails']} fails a single fit is "
+        "fragile, so every configuration was refitted on 20 random 90% subsamples of the development runs and scored "
+        f"on the same holdout runs each time ({R.ref('t:refits')}). The mean holdout AUC of the four configurations "
+        f"then lies between {min(means):.3f} and {max(means):.3f}, with standard deviations of about "
+        f"{np.mean([r['SD'] for r in VAL['refit_summary']]):.2f}.")
+    seven(rep, "Paired t test on the holdout, optimum versus default over 20 refits", [
+        "the mean difference μ_{D} in holdout AUC between the optimum and the default, trained on the same subsample.",
+        "μ_{D} = 0.", "μ_{D} is not equal to 0.",
+        f"the paired t statistic of the 20 differences, t distribution with {rf['df']} degrees of freedom; the "
+        f"differences are approximately normal (Anderson-Darling: {P(rf['diff_AD_p'])}).",
+        "P < 0.05.",
+        f"mean difference {rf['mean_diff']:+.4f}, standard deviation {rf['sd_diff']:.4f}, t_{{0}} = {rf['t0']:.2f}, "
+        f"{P(rf['P'])}; 95% CI ({rf['ci_diff'][0]:+.4f}, {rf['ci_diff'][1]:+.4f}).",
+        ("H_{0} is not rejected: on the holdout period the optimum and the default cannot be distinguished, and the "
+         "large single-fit difference was mainly chance." if rf["P"] >= 0.05 else
+         "H_{0} is rejected: the two configurations differ on the holdout period.")])
+    rep.para(
+        f"What the holdout does show clearly is a drop of about {drop:.2f} AUC from the development period to the "
+        "holdout period for every configuration, more than ten times the gain obtained by tuning. Together with the "
+        "significant drop of the fail rate in the same period, it shows that the process changed in the last three "
+        "months of 2008 and that the failures of that period are harder to recognize from patterns learned earlier. "
+        f"In practical terms, flagging the 10% riskiest holdout runs catches {catch['Default']} fails with the default "
+        f"and {catch['RSM optimum']} with the optimum.")
+    rep.para(
+        "**Limitations.** This is a computer experiment on one data set. The partitions resample the same 1,254 runs, "
+        "so the cross-validated AUC measures how well the method works within one period, not on a new process state, "
+        "and the holdout shows that the difference matters. The sensors are ranked one at a time by an F statistic, "
+        "which ignores sensors that are informative only in combination. A time-ordered validation scheme inside the "
+        "experiment itself, for example training on earlier and testing on later months, would make the optimization "
+        "target the quantity that matters in production.")
+
+
+# ================================================================== 5 Conclusion and references
+def conclusion(rep, R):
+    rep.h1("Conclusion")
+    if not (RSM and VAL):
+        return
+    pr, rf = VAL["paired"], VAL["refit_test"]
+    opt = RSM["optimum_settings"]
+    gD = eff("D")
+    rep.para(
+        "Five hyperparameters of a gradient-boosted fault detector for the SECOM process were studied as the factors of "
+        "a sequence of designed experiments, with the cross-validated ROC-AUC as the response and random partitions of "
+        "the data as blocks. The number of sensors kept dominates: going from 30 to 300 sensors raises the AUC by "
+        f"{gD['effect']:.3f}, with saturation above about 120 sensors. Weighting the fail class lowers the AUC. The "
+        "learning rate, the number of trees and the size of the trees act only through interactions, mainly with the "
+        "number of sensors, and once many sensors are kept they have no detectable effect: the response surface is a "
+        "plateau.")
+    rep.para(
+        "Blocking on the partitions removed a large part of the variation in every experiment, and pairing made a "
+        f"gain of {pr['mean_diff']:.3f} AUC detectable that an unpaired test would have missed. The half fraction of "
+        "the screening design would have led to the same conclusions with half the runs, whereas the quarter fraction "
+        "would have hidden the class-weight effect and credited an interaction to a main effect.")
+    rep.para(
+        f"The optimum, a learning rate of {opt['learning_rate']:.3f}, {opt['n_trees']:g} trees, {opt['max_leaves']:g} "
+        f"leaves per tree, all {opt['top_k']:g} usable sensors and no class weighting, is the cheapest point of the "
+        f"plateau and beats the default settings on fresh partitions ({P(pr['P'])}). On the newest production runs, "
+        "however, all configurations lose about a tenth of their AUC and the optimum can no longer be told apart from "
+        f"the default ({P(rf['P'])}): the change of the process over time is larger than anything gained by tuning. "
+        "For practice this means keeping all usable sensors, not weighting the classes, choosing the boosting settings "
+        "for speed, and above all re-validating and retraining the detector on recent production data.")
+
+
+def references(rep):
+    rep.h1("References", numbered=False)
+    for r in [
+        "Montgomery, D. C., Runger, G. C. and Hubele, N. F. (2011). Engineering Statistics, 5th edition, SI version. Wiley.",
+        "McCann, M. and Johnston, A. (2008). SECOM [Data set]. UCI Machine Learning Repository. https://doi.org/10.24432/C54305",
+        "Pedregosa, F. et al. (2011). Scikit-learn: machine learning in Python. Journal of Machine Learning Research 12, 2825-2830.",
+        "Seabold, S. and Perktold, J. (2010). Statsmodels: econometric and statistical modeling with Python. Proceedings of the 9th Python in Science Conference.",
+    ]:
+        rep.para(r, space_after=3, size=9)
+
+
+def write_body(rep, R):
+    introduction(rep, R)
+    setup(rep, R)
+    results(rep, R)
+    analysis_section(rep, R)
+    conclusion(rep, R)
+    references(rep)

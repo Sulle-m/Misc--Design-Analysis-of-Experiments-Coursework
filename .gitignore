@@ -16,3 +16,8 @@ Thumbs.db
 project/data/raw/*.zip
 project/data/raw/*.tar.gz
 project/data/processed/*.tmp
+
+# Report: intermediate draft before the table of contents is updated
+project/report/*_draft.docx
+project/report/__pycache__/
+project/src/secom_doe/__pycache__/
