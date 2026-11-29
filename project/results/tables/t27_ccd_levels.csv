@@ -1,5 +1,5 @@
 Factor,Variable,-1,0,+1
-A,Learning rate,0.020000000000000004,0.0632455532033676,0.20000000000000004
+A,Learning rate,0.01599668510014057,0.050585959928922904,0.1599668510014057
 B,Number of trees,100.0,245.0,600.0
-C,Maximum leaves per tree,8.0,23.0,64.0
-D,Sensors kept (top k),178.0,281.0,446.0
+C,Maximum leaves per tree,8.0,22.0,61.0
+D,Sensors kept (top k),142.0,225.0,357.0
