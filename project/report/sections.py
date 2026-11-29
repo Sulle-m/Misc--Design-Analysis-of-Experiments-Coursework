@@ -563,84 +563,90 @@ def write_rsm(rep, R):
 def write_validation(rep, R):
     conf = {r["Configuration"]: r for r in VAL["confirmation"]}
     hold = {r["Configuration"]: r for r in VAL["holdout"]}
-    pr = VAL["paired"]
+    refit = {r["Configuration"]: r for r in VAL["refit_summary"]}
+    gap = {r["Configuration"]: r for r in VAL["gap"]}
+    pairs = {r["Comparison"]: r for r in VAL["pairs"]}
+    pr, rf, om, hd = VAL["paired"], VAL["refit_test"], VAL["optimism"], VAL["holdout_diff"]
     pred = RSM["optimum_prediction"]
-    opt_c, def_c = conf["RSM optimum"], conf["Default"]
-    better = pr["P"] < 0.05
+    opt_c = conf["RSM optimum"]
+    n_in = round(20 * VAL["rsm_pi_coverage"])
+    bc_opt = pairs["Best factorial corner - RSM optimum"]
+    bc_def = pairs["Default - Best factorial corner"]
     rep.para(
-        "The optimum was selected on partitions 1 to 3, so its response there is optimistic. Four configurations were "
+        "The optimum was selected on partitions 1 to 3, so its predicted value is optimistic. Four configurations were "
         f"therefore evaluated on 20 partitions that played no role in the search ({R.ref('t:valcfg')}, "
         f"{R.ref('t:confirm')}, {R.ref('f:confirm')}): the default settings of the classifier (learning rate 0.1, 100 "
-        "trees, 31 leaves, all sensors, no weighting), the design center, the best corner of the factorial and the "
-        f"response-surface optimum. The optimum reached a mean AUC of {a3(opt_c['Mean AUC'])} (95% CI "
-        f"{a3(opt_c['CI low'])} to {a3(opt_c['CI high'])}), close to the predicted {a3(pred['fit'])}, and "
-        f"{'all' if VAL['rsm_pi_coverage'] == 1 else round(20 * VAL['rsm_pi_coverage'])} of the 20 runs fell inside the 95% prediction interval of the "
-        "response-surface model.")
+        "trees, 31 leaves, all sensors, no weighting), the design center, the best corner of the factorial and the RSM "
+        f"optimum. The optimum reached a mean AUC of {a3(opt_c['Mean AUC'])} (95% CI ({a3(opt_c['CI low'])}, "
+        f"{a3(opt_c['CI high'])})), well below the predicted {a3(pred['fit'])} and below the confidence interval of that "
+        f"prediction, although {WORDS.get(n_in, n_in) if n_in < 10 else n_in} of the 20 runs fell inside its wide "
+        "prediction interval. The shortfall has two parts. Partitions 1 to 3 were easier than fresh ones: the design "
+        f"center and the best corner, which were also run on them, lost {om['partition_effect']:.3f} on average. The "
+        f"remaining {om['selection_optimism']:.3f} is the optimism of choosing the maximum of a surface fitted to three "
+        "partitions.")
     seven(rep, "Paired t test, optimum versus default configuration", [
         "the mean difference μ_{D} in cross-validated AUC between the optimum and the default on the same partition.",
         "μ_{D} = 0.", "μ_{D} > 0 (the optimum is better).",
-        f"the paired t statistic of the 20 differences, t distribution with {pr['df']} degrees of freedom; requires "
-        "approximately normal differences.",
+        f"t_{{0}} = mean difference divided by its standard error, t distribution with {pr['df']} degrees of freedom; "
+        f"requires approximately normal differences (Anderson-Darling: {P(pr['diff_AD_p'])}).",
         f"P < 0.05, equivalently t_{{0}} > {pr['t_crit_one_sided']:.3f}.",
         f"mean difference {pr['mean_diff']:+.4f}, standard deviation {pr['sd_diff']:.4f}, t_{{0}} = {pr['t0']:.2f}, "
         f"{P(pr['P'])}; 95% CI on the difference ({pr['ci_diff'][0]:+.4f}, {pr['ci_diff'][1]:+.4f}); the optimum "
         f"scored higher on {pr['wins']} of the 20 partitions.",
-        ("H_{0} is rejected: the optimum ranks the runs better than the default settings." if better else
-         "H_{0} is not rejected: on fresh partitions the optimum cannot be distinguished from the default settings.")])
-    f_txt = (f"An F test finds no difference in the spread of the two configurations (f_{{0}} = {pr['F0']:.2f}, "
-             f"{P(pr['F_P'])}). ") if pr["F_P"] >= 0.05 else (
-             f"An F test finds a difference in the spread of the two configurations (f_{{0}} = {pr['F0']:.2f}, "
-             f"{P(pr['F_P'])}). ")
+        ("H_{0} is rejected: the optimum ranks the runs better than the default settings." if pr["P"] < 0.05 else
+         "H_{0} is not rejected: on fresh partitions the optimum is not better than the default settings.")])
     rep.para(
-        f_txt + (
-            f"The gain is small, {pr['mean_diff']:.3f} AUC, but consistent across partitions. Pairing was essential: a "
-            f"two-sample t test that ignores the partitions would not have detected it (t_{{0}} = "
-            f"{pr['two_sample_t0']:.2f}, {P(pr['two_sample_P'])}), because the partition-to-partition variation is "
-            "larger than the difference between the configurations. The default already keeps all sensors and uses no "
-            "class weighting, the two choices that the experiments identified as important; the remaining gain comes "
-            "from the boosting settings."
-            if better else
-            "This is a useful negative result. The default configuration already keeps all sensors and uses no class "
-            "weighting, and the experiments showed that these two choices are the ones that matter. The remaining "
-            "hyperparameters lie on a plateau where they make no detectable difference."))
-    rf = VAL["refit_test"]
-    rs = {r["Configuration"]: r for r in VAL["refit_summary"]}
-    means = [r["Mean holdout AUC"] for r in VAL["refit_summary"]]
-    drop = np.mean([conf[c]["Mean AUC"] for c in conf]) - np.mean(means)
-    catch = {c: hold[c]["Fails caught in top 10%"] for c in hold}
+        f"Pairing matters here, because the two configurations are strongly correlated across partitions "
+        f"(r = {pr['corr']:.2f}): the two-sample t test that ignores the pairing gives t_{{0}} = {pr['two_sample_t0']:.2f} "
+        f"({P(pr['two_sample_P'])}). But there is no gain to detect. The F test finds no difference in spread "
+        f"(f_{{0}} = {pr['F0']:.2f}, {P(pr['F_P'])}), and neither does the Pitman-Morgan test, which allows for the "
+        f"pairing ({P(pr['pitman_P'])}). Among all six pairs ({R.ref('t:pairs')}), the best factorial corner has the "
+        f"highest mean ({a3(conf['Best factorial corner']['Mean AUC'])}). It beats the optimum by "
+        f"{bc_opt['Mean difference']:.3f} (t_{{0}} = {bc_opt['t0']:.2f}, {P(bc_opt['P (two-sided)'])}, below the "
+        f"Bonferroni threshold of 0.05/6 = 0.0083) but not the default ({P(bc_def['P (two-sided)'])}), and the design "
+        f"center is clearly worst ({a3(conf['Design center']['Mean AUC'])}). The response surface optimum thus did not "
+        "improve on the best corner of the screening, and none of the tuned settings beats the defaults significantly.")
     rep.para(
-        f"**Holdout check.** Fitted once on all 1,254 development runs, the default scored "
-        f"{a3(hold['Default']['Holdout AUC'])} and the optimum {a3(hold['RSM optimum']['Holdout AUC'])} on the 313 "
-        f"newest runs ({R.ref('t:holdout')}, {R.ref('f:roc')}). With only {D['holdout_fails']} fails a single fit is "
-        "fragile, so every configuration was refitted on 20 random 90% subsamples of the development runs and scored "
-        f"on the same holdout runs each time ({R.ref('t:refits')}). The mean holdout AUC of the four configurations "
-        f"then lies between {min(means):.3f} and {max(means):.3f}, with standard deviations of about "
-        f"{np.mean([r['SD'] for r in VAL['refit_summary']]):.2f}.")
+        f"**Holdout check.** Fitted once on all {num(D['dev_runs'], 0)} development runs, the four configurations "
+        f"scored between {a3(min(h['Holdout AUC'] for h in hold.values()))} and "
+        f"{a3(max(h['Holdout AUC'] for h in hold.values()))} on the {D['holdout_runs']} newest runs, with wide bootstrap "
+        f"intervals ({R.ref('t:holdout')}, {R.ref('f:roc')}). The single-fit difference between the optimum and the "
+        f"default, {hd['diff']:+.3f}, has a paired bootstrap interval of ({hd['ci'][0]:+.3f}, {hd['ci'][1]:+.3f}), which "
+        f"reflects the sampling of the {D['holdout_fails']} holdout fails for these two fitted models. To see how much "
+        "the result depends on the particular training runs, every configuration was refitted on 20 random 90% "
+        f"subsamples of the development runs ({R.ref('t:refits')}). Over the refits the design center scores best "
+        f"({a3(refit['Design center']['Mean holdout AUC'])}), followed by the optimum "
+        f"({a3(refit['RSM optimum']['Mean holdout AUC'])}), the default ({a3(refit['Default']['Mean holdout AUC'])}) "
+        f"and the best corner ({a3(refit['Best factorial corner']['Mean holdout AUC'])}).")
     seven(rep, "Paired t test on the holdout, optimum versus default over 20 refits", [
         "the mean difference μ_{D} in holdout AUC between the optimum and the default, trained on the same subsample.",
         "μ_{D} = 0.", "μ_{D} is not equal to 0.",
-        f"the paired t statistic of the 20 differences, t distribution with {rf['df']} degrees of freedom; the "
-        f"differences are approximately normal (Anderson-Darling: {P(rf['diff_AD_p'])}).",
+        f"t_{{0}} = mean difference divided by its standard error, t distribution with {rf['df']} degrees of freedom; "
+        f"requires approximately normal differences (Anderson-Darling: {P(rf['diff_AD_p'])}).",
         "P < 0.05.",
         f"mean difference {rf['mean_diff']:+.4f}, standard deviation {rf['sd_diff']:.4f}, t_{{0}} = {rf['t0']:.2f}, "
-        f"{P(rf['P'])}; 95% CI ({rf['ci_diff'][0]:+.4f}, {rf['ci_diff'][1]:+.4f}).",
-        ("H_{0} is not rejected: on the holdout period the optimum and the default cannot be distinguished, and the "
-         "large single-fit difference was mainly chance." if rf["P"] >= 0.05 else
-         "H_{0} is rejected: the two configurations differ on the holdout period.")])
+        f"{P(rf['P'])}; 95% CI ({rf['ci_diff'][0]:+.4f}, {rf['ci_diff'][1]:+.4f}); the optimum scored higher in "
+        f"{rf['wins']} of the 20 refits.",
+        ("H_{0} is rejected: on the newest runs the optimum ranks the production runs better than the default." if
+         rf["P"] < 0.05 else "H_{0} is not rejected: on the newest runs the optimum and the default cannot be told apart.")])
+    gaps = [g["Gap"] for g in gap.values()]
     rep.para(
-        f"What the holdout does show clearly is a drop of about {drop:.2f} AUC from the development period to the "
-        "holdout period for every configuration, more than ten times the gain obtained by tuning. Together with the "
-        "significant drop of the fail rate in the same period, it shows that the process changed in the last three "
-        "months of 2008 and that the failures of that period are harder to recognize from patterns learned earlier. "
-        f"In practical terms, flagging the 10% riskiest holdout runs catches {catch['Default']} fails with the default "
-        f"and {catch['RSM optimum']} with the optimum.")
+        f"**Discussion.** Cross-validation and the holdout disagree. Every configuration loses {min(gaps):.2f} to "
+        f"{max(gaps):.2f} AUC on the newest runs ({R.ref('t:gap')}), and the ranking changes: the design center, worst "
+        "under cross-validation and the only configuration with few sensors (95) and a fail-class weight above 1, loses "
+        f"least, while the best corner loses most. Flagging the 10% riskiest holdout runs ({VAL['n_flagged_top10']} runs) "
+        f"catches only 1 or 2 of the {D['holdout_fails']} fails, about what random flagging would catch "
+        f"({VAL['chance_top10']:.1f}). With {D['holdout_fails']} fails the holdout cannot explain the drop, but the "
+        "clustering of the fails in time (Section 4.3) points to a process that changes from week to week. "
+        "Cross-validation within one period therefore overstates how well the detector will work in the next one.")
     rep.para(
-        "**Limitations.** This is a computer experiment on one data set. The partitions resample the same 1,254 runs, "
-        "so the cross-validated AUC measures how well the method works within one period, not on a new process state, "
-        "and the holdout shows that the difference matters. The sensors are ranked one at a time by an F statistic, "
-        "which ignores sensors that are informative only in combination. A time-ordered validation scheme inside the "
-        "experiment itself, for example training on earlier and testing on later months, would make the optimization "
-        "target the quantity that matters in production.")
+        "**Limitations.** This is a computer experiment on one data set. The partitions resample the same "
+        f"{num(D['dev_runs'], 0)} runs, so the cross-validated AUC measures how well the method works within one period, "
+        "and the holdout shows that the difference matters. Three partitions per design point were too few for the "
+        "response surface: the effect of D varied between them, and the fitted optimum did not survive confirmation. "
+        "The sensors are ranked one at a time by an F statistic, which ignores sensors that are informative only in "
+        "combination. A time-ordered validation inside the experiment, for example training on earlier and testing on "
+        "later weeks, would make the optimization target the quantity that matters in production.")
 
 
 # ================================================================== 5 Conclusion and references
@@ -649,29 +655,36 @@ def conclusion(rep, R):
     if not (RSM and VAL):
         return
     pr, rf = VAL["paired"], VAL["refit_test"]
+    conf = {r["Configuration"]: r for r in VAL["confirmation"]}
+    pairs = {r["Comparison"]: r for r in VAL["pairs"]}
+    gap = [g["Gap"] for g in VAL["gap"]]
     opt = RSM["optimum_settings"]
-    gD = eff("D")
+    gD, t = eff("D"), OF["two_sample"]
     rep.para(
         "Five hyperparameters of a gradient-boosted fault detector for the SECOM process were studied as the factors of "
         "a sequence of designed experiments, with the cross-validated ROC-AUC as the response and random partitions of "
-        "the data as blocks. The number of sensors kept dominates: going from 30 to 300 sensors raises the AUC by "
-        f"{gD['effect']:.3f}, with saturation above about 120 sensors. Weighting the fail class lowers the AUC. The "
-        "learning rate, the number of trees and the size of the trees act only through interactions, mainly with the "
-        "number of sensors, and once many sensors are kept they have no detectable effect: the response surface is a "
-        "plateau.")
+        "the data as blocks. The number of sensors kept dominates: in the factorial, 300 instead of 30 sensors raises "
+        f"the AUC by {gD['effect']:.3f} on average, and by {t['mean_diff']:.3f} at the center setting, with diminishing "
+        "returns toward all usable sensors. A low learning rate helps, mainly with small trees. The fail-class weight, "
+        "the number of trees and the tree size have no detectable effect within the studied ranges.")
     rep.para(
-        "Blocking on the partitions removed a large part of the variation in every experiment, and pairing made a "
-        f"gain of {pr['mean_diff']:.3f} AUC detectable that an unpaired test would have missed. The half fraction of "
-        "the screening design would have led to the same conclusions with half the runs, whereas the quarter fraction "
-        "would have hidden the class-weight effect and credited an interaction to a main effect.")
+        "The design-of-experiments tools showed both their value and their limits. The one-factor study with ten "
+        "partitions settled the effect of D, which three partitions could not because it varied strongly between them. "
+        "The half fraction would have found the dominant factor with half the runs but missed the smaller effects, and "
+        "the quarter fraction confused the fail-class weight with the AC interaction. The response surface on three "
+        f"partitions pointed to an optimum (learning rate {opt['learning_rate']:.3f}, {opt['n_trees']:g} trees, "
+        f"{opt['max_leaves']:g} leaves, {opt['top_k']:g} sensors) whose predicted AUC of "
+        f"{a3(RSM['optimum_prediction']['fit'])} shrank to {a3(conf['RSM optimum']['Mean AUC'])} on fresh partitions: no "
+        f"better than the defaults ({P(pr['P'])}) and worse than the best factorial corner "
+        f"({P(pairs['Best factorial corner - RSM optimum']['P (two-sided)'])}). Confirmation runs on fresh partitions "
+        "are therefore essential.")
     rep.para(
-        f"The optimum, a learning rate of {opt['learning_rate']:.3f}, {opt['n_trees']:g} trees, {opt['max_leaves']:g} "
-        f"leaves per tree, all {opt['top_k']:g} usable sensors and no class weighting, is the cheapest point of the "
-        f"plateau and beats the default settings on fresh partitions ({P(pr['P'])}). On the newest production runs, "
-        "however, all configurations lose about a tenth of their AUC and the optimum can no longer be told apart from "
-        f"the default ({P(rf['P'])}): the change of the process over time is larger than anything gained by tuning. "
-        "For practice this means keeping all usable sensors, not weighting the classes, choosing the boosting settings "
-        "for speed, and above all re-validating and retraining the detector on recent production data.")
+        f"On the newest production runs every configuration loses {min(gap):.2f} to {max(gap):.2f} AUC and the ranking "
+        f"changes; the optimum still beats the default there ({P(rf['P'])}), but the design center does best. For "
+        "practice this means keeping most of the usable sensors, preferring a low learning rate with small trees, and "
+        "not spending training time on more or larger trees. Above all, the detector should be validated and retrained "
+        "on recent production data with a forward-in-time scheme, because the change over time is larger than anything "
+        "gained by tuning.")
 
 
 def references(rep):

@@ -402,8 +402,11 @@ def register(R):
         ("E", "t:anovared", T, "ANOVA of the reduced model with lack of fit and pure error", t_anova_reduced, {}),
         ("E", "f:effects", F, "(a) Normal probability plot of the 31 effects, with a line through the effects that are not significant; (b) Pareto chart of |t|", "f04_effect_plots", {}),
         ("E", "f:main", F, "Main effects plot with 95% confidence intervals; diamond: mean of the center point; dotted line: mean of the 32 corner treatments", "f05_main_effects", {}),
-        ("E", "f:inter", F, "Interaction plots of the significant two-factor interactions", "f06_interactions", {}),
-        ("E", "f:resid", F, "Residual analysis of the reduced model with blocks", "f07_residuals_factorial", {}),
+        ("E", "f:inter", F, ("Interaction plot of the significant two-factor interaction " + S["screening"]["sig_2fi"][0]
+                              if len(S["screening"]["sig_2fi"]) == 1 else
+                              "Interaction plots of the significant two-factor interactions"), "f06_interactions", {}),
+        ("E", "f:resid", F, "Residual analysis of the reduced model with blocks; (c) residuals by block and level of D: residuals "
+                            "of opposite sign within a block show the D-by-block interaction", "f07_residuals_factorial", {}),
         ("E", "t:time", T, "Secondary response: largest effects on the training time (log10 scale)", t_time, {}),
         ("E", "t:subset", T, "Effects of A, B and C in the 24 screening runs with D = +1 and E = -1 (the conditions of the response surface study)", t_subset, {}),
         ("F", "t:fractions", T, "Main effects and two-factor interactions from the full design, the half fraction (I = ABCDE) and the quarter fraction (I = ABD = ACE = BCDE)", t_fractions,

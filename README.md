@@ -76,8 +76,8 @@ The distributed notebooks were saved with Python 3.10 to 3.14. Any current Pytho
 | `project/examples/01_mof-crystal-shape-factorial.docx` | Example 1.docx | Course Documents > Project | Past report, 2014: metal-organic framework crystal shape, fractional factorial, regression, Minitab | Reference |
 | `project/examples/02_double-wall-panel-vibration.docx` | Example 2.docx | Course Documents > Project | Past report, 2014, in Dutch: double-wall panel transfer function, full course toolkit, Minitab | Reference |
 | `project/examples/03_statapult-mm-launch-factorial.docx` | Example 3.docx | Course Documents > Project | Past report, 2016-17: M&M statapult, 2^4 full and half-fraction factorial, Excel. Template of our report | Reference |
-| `project/data/raw/uci-secom.csv` | archive.zip > uci-secom.csv | none (Kaggle export of UCI SECOM) | 1,567 runs, 590 sensors, time stamp and pass/fail label | Raw data, never edited |
-| `project/notebooks/01_data-audit.ipynb` | none (own work) | none | Data audit, time split, sensor probability plots | Complete |
+| `project/data/raw/uci-secom.csv` | archive.zip > uci-secom.csv | none (CSV version of UCI SECOM) | 1,567 runs, 590 sensors, time stamp and pass/fail label; day and month are swapped in 604 time stamps and repaired on loading | Raw data, never edited |
+| `project/notebooks/01_data-audit.ipynb` | none (own work) | none | Data audit, time-stamp repair, time split and fail-rate tests, sensor probability plots | Complete |
 | `project/notebooks/02_noise-study.ipynb` | none (own work) | none | Response noise at the center setting over 100 partitions, power of the design | Complete |
 | `project/notebooks/03_factorial-screening.ipynb` | none (own work) | none | 2^5 factorial with center point in 3 blocks, effects, ANOVA, regression, half and quarter fractions | Complete |
 | `project/notebooks/04_one-factor-study.ipynb` | none (own work) | none | Sensors kept at 6 levels: error bars, box plots, two- and multi-sample tests, regression with CI and PI | Complete |
