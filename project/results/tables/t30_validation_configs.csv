@@ -1,0 +1,5 @@
+Configuration,Learning rate,Trees,Max leaves,Top k,Fail weight
+Default,0.1,100.0,31.0,all,1.0
+Design center,0.0632455532033676,245.0,23.0,95.0,3.741657386773941
+Best factorial corner,0.20000000000000004,600.0,64.0,300.0,1.0
+RSM optimum,0.06539280936686107,100.0,8.0,446.0,1.0
