@@ -29,6 +29,14 @@ def a3(x):
     return f"{x:.3f}"
 
 
+def _g(v) -> str:
+    """Integer-looking numbers without a trailing '.0' ('all' stays as it is)."""
+    try:
+        return f"{float(v):g}"
+    except (TypeError, ValueError):
+        return str(v)
+
+
 def day(iso: str) -> str:
     """'2008-10-02' -> 'October 2' (American style, as in the rest of the report)."""
     return pd.Timestamp(iso).strftime("%B ") + str(pd.Timestamp(iso).day)
@@ -481,54 +489,68 @@ def validation_section(rep, R):
 
 def write_rsm(rep, R):
     path = pd.DataFrame(RSM["path"])
-    first, last = path.iloc[0], path.iloc[-1]
+    first = path.iloc[0]
+    best = path.loc[path["step"] == RSM["best_step"]].iloc[0]
+    beyond = path[path["step"] > RSM["best_step"]]
     coefs = {c["Term"]: c for c in RSM["coefficients"]}
     an = {r["Source"]: r for r in RSM["anova"]}
     lev = {r["Factor"]: r for r in RSM["levels"]}
     opt, pr = RSM["optimum_settings"], RSM["optimum_prediction"]
-    xs = RSM["stationary_point"]
-    lam = RSM["eigenvalues"]
+    xs, lam = RSM["stationary_point"], RSM["eigenvalues"]
     sc = {c["Term"]: c["Coef"] for c in SC["coefficients"]}
-    max_other = max(abs(sc.get(t, 0.0)) for t in ("A", "B", "C"))
-    dip = path.loc[path["Mean"].idxmin()]
+    stb, ad, tc = RSM["stats_blocked"], RSM["additivity"], RSM["trees_contrast"]
+    quad_p = [coefs[t]["P"] for t in ("AA", "BB", "CC", "DD")]
+    eig = {e["Dominant direction"]: e["Value"] for e in RSM["eigen"]}
+    time_b = [r for r in SC["time_effects"] if r["term"] == "B"][0]["time factor"]
     rep.para(
-        "The curvature found in the screening calls for a second-order model and the response surface method "
-        "(textbook Chapter 7). The fail-class weight was fixed at 1, its better level: weighting lowers the AUC, and a "
-        "weight below 1 would discount the rare fails.")
+        "The screening found no curvature, so the first-order model was used to move toward better settings by the "
+        "method of steepest ascent, and a second-order model was fitted once the response stopped rising (Montgomery "
+        "et al., 2011, Chapter 7). The fail-class weight was fixed at 1 (no weighting), the simplest setting, because it "
+        "had no significant effect.")
     rep.para(
-        "**Steepest ascent.** At the design center the gradient of the reduced model points almost only along D "
-        f"(coefficient {sc['D']:.4f} against at most {max_other:.4f} for A, B and C). With a base step of 0.25 coded "
-        "units of D, a factor 1.33 in the number of sensors, seven points were run in the three blocks "
-        f"({R.ref('t:path')}, {R.ref('f:path')}). The mean AUC rose from {a3(first['Mean'])} at "
-        f"{float(first['top_k']):g} sensors to {a3(last['Mean'])} with all {D['sensors_usable']} usable sensors. The dip "
-        f"at step {int(dip['step'])} comes from a single partition. The path ends there, because no more sensors are "
-        "available.")
+        f"**Steepest ascent.** At the start of the path the gradient of the reduced model is {sc['D']:+.4f} per coded "
+        f"unit for D, {sc['A']:+.4f} for A and {sc.get('C', 0.0):+.4f} for C, and zero for B, which is not in the model. "
+        "D was therefore the base factor and moved 0.25 coded units per step, a factor of 1.33 in the number of "
+        f"sensors, while the learning rate fell slightly. Seven points were run in the three blocks ({R.ref('t:path')}, "
+        f"{R.ref('f:path')}). The mean AUC rose from {a3(first['Mean'])} at the design center to {a3(best['Mean'])} at "
+        f"step {int(best['step'])} ({_g(best['top_k'])} sensors, learning rate {best['learning_rate']:.3f}) and then "
+        f"stayed level within the noise ({a3(beyond['Mean'].min())} to {a3(beyond['Mean'].max())}): beyond step "
+        f"{int(best['step'])} the three partitions disagree. The gradient describes the first-order model at the "
+        "starting point only, so the path is a first approximation that the next design refines.")
     rep.para(
-        "**Central composite design.** Around the end of the path a face-centered central composite design in A, B, C "
-        "and D was run in the three blocks: 16 factorial, 8 axial and 1 center point, 75 runs "
-        f"({R.ref('t:ccdlevels')}, {R.ref('t:ccdruns')}). A, B and C kept their screening ranges; D ran from "
-        f"{lev['D']['-1']:g} to {lev['D']['+1']:g} sensors, so that the upper axial point stays within the available "
-        "sensors. The face-centered layout keeps every point inside these limits and still gives each factor three "
-        f"levels. In the second-order model with blocks ({R.ref('t:rsmanova')}, {R.ref('t:rsmcoef')}) the linear terms "
-        f"are significant (f_{{0}} = {an['Linear']['F']:.2f}, {P(an['Linear']['P'])}), carried entirely by D "
-        f"({coefs['D']['Coef']:+.4f} per coded unit, {P(coefs['D']['P'])}). The square terms ({P(an['Square']['P'])}), "
-        f"the interactions ({P(an['Interaction']['P'])}) and the lack of fit ({P(RSM['lof_P'])}) are far from "
-        f"significant, and the residuals are normal (AD {RSM['resid_AD']:.2f}, {P(RSM['resid_AD_p'])}; "
-        f"{R.ref('f:path')}). Within this region A, B and C have no detectable effect: the AD, BD and AC interactions "
-        "of the screening act mainly when few sensors are kept, and the curvature of the screening came mainly from the "
-        "saturation of D that the one-factor study showed.")
+        f"**Central composite design.** Around step {int(best['step'])} a face-centered CCD in A, B, C and D was run in "
+        f"the three blocks: 16 factorial, 8 axial and 1 center point, {RSM['n_runs']} runs "
+        f"({R.refs('t:ccdlevels', 't:ccdruns')}). A, B and C span their screening half-ranges around their path values "
+        f"(learning rate {lev['A']['-1']:.3f} to {lev['A']['+1']:.2f}, {_g(lev['B']['-1'])} to {_g(lev['B']['+1'])} "
+        f"trees, {_g(lev['C']['-1'])} to {_g(lev['C']['+1'])} leaves) and D spans {_g(lev['D']['-1'])} to "
+        f"{_g(lev['D']['+1'])} sensors. In the second-order model with blocks ({R.refs('t:rsmanova', 't:rsmcoef')}) the "
+        f"linear terms are significant (f_{{0}} = {an['Linear']['F']:.2f}, {P(an['Linear']['P'])}), carried by A "
+        f"({coefs['A']['Coef']:+.4f} per coded unit, {P(coefs['A']['P'])}) and D ({coefs['D']['Coef']:+.4f}, "
+        f"{P(coefs['D']['P'])}). The square terms are significant as a group (f_{{0}} = {an['Square']['F']:.2f}, "
+        f"{P(an['Square']['P'])}), although no single quadratic coefficient is (P = {min(quad_p):.2f} to "
+        f"{max(quad_p):.2f}). The interactions ({P(an['Interaction']['P'])}) and the lack of fit ({P(RSM['lof_P'])}) are "
+        f"not significant, and the residuals are normal (A^{{2}} = {RSM['resid_AD']:.2f}, {P(RSM['resid_AD_p'])}; "
+        f"{R.ref('f:path')}). With the blocks the model explains {100 * stb['R2']:.1f}% of the variation (adjusted "
+        f"{100 * stb['R2_adj']:.1f}%, predicted {100 * stb['R2_pred']:.1f}%). The blocks differ strongly here "
+        f"(f_{{0}} = {an['Blocks']['F']:.1f}, {P(an['Blocks']['P'])}), and the effect of D again depends on the partition "
+        f"(D-by-block f_{{0}} = {ad['DxB_F']:.1f}, {P(ad['DxB_P'])}).")
     rep.para(
-        f"**Canonical analysis and optimum.** The stationary point of the fitted surface lies far outside the region "
-        f"(coded B = {xs[1]:.1f} and D = {xs[3]:.1f}) and the eigenvalues have mixed signs ({min(lam):.4f} to "
-        f"{max(lam):+.4f}), so it is a saddle point without practical meaning ({R.ref('t:optimum')}). The fitted "
-        f"surface is a nearly flat plateau that rises gently toward more sensors ({R.ref('f:contours')}). The optimum "
-        f"is therefore the highest predicted point inside the region, found numerically: learning rate "
-        f"{opt['learning_rate']:.3f}, {opt['n_trees']:g} trees, {opt['max_leaves']:g} leaves per tree, all "
-        f"{opt['top_k']:g} usable sensors and no fail-class weight. The predicted cross-validated AUC is "
-        f"{a3(pr['fit'])}, with 95% CI ({a3(pr['CI low'])}, {a3(pr['CI high'])}) and, for a run on a new partition, "
-        f"95% PI ({a3(pr['PI low'])}, {a3(pr['PI high'])}). Because A, B and C do not matter on the plateau, the choice "
-        "among them can follow cost, and the selected point is also the cheapest to train: the fewest and the smallest "
-        f"trees ({R.ref('t:time')}).")
+        f"**Canonical analysis and optimum.** All four eigenvalues of the matrix of second-order coefficients are "
+        f"negative ({min(lam):.4f} to {max(lam):.5f}; {R.ref('t:eigen')}), so the fitted surface has a maximum. Its "
+        f"stationary point, however, lies far outside the region (coded A = {xs[0]:.0f}, B = {xs[1]:.0f}), because the "
+        f"eigenvalue along B, the number of trees, is practically zero ({eig['B']:.5f}): the surface is a stationary "
+        f"ridge in that direction ({R.ref('f:contours')}). With a standard error of {RSM['se_quadratic_coef']:.4f} for "
+        "each quadratic coefficient, none of the eigenvalues is clearly different from zero, so the shape of the surface "
+        "is only roughly determined. The optimum was therefore taken as the highest predicted point inside the region "
+        f"({R.ref('t:optimum')}): learning rate {opt['learning_rate']:.3f}, {opt['n_trees']:g} trees, "
+        f"{opt['max_leaves']:g} leaves per tree, {opt['top_k']:g} sensors and fail-class weight 1. The predicted "
+        f"cross-validated AUC is {a3(pr['fit'])} with a 95% CI of ({a3(pr['CI low'])}, {a3(pr['CI high'])}) from the "
+        f"blocked model; a run on a new partition is expected within the PI ({a3(pr['PI low'])}, {a3(pr['PI high'])}), "
+        "computed from the model without blocks because a new partition brings its own block effect. The optimum lies "
+        "on the boundary of the region in A and B, so a further step toward lower learning rates could pay off. The "
+        f"trees matter little: with {tc['n_trees_low']:g} trees instead of {opt['n_trees']:g} the model predicts "
+        f"{tc['diff']:.3f} less (standard error {tc['se']:.3f}, {P(tc['P'])}), while 600 instead of 100 trees "
+        f"multiplied the training time by {time_b:.2f} in the screening ({R.ref('t:time')}).")
 
 
 def write_validation(rep, R):
