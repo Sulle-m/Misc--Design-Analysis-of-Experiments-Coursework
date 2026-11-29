@@ -2,53 +2,65 @@
 
 Team: Sulaiman Malik and Julianne Khademian. Weight 8/20 of the course grade. Report due 31 December 2026, 23:59, through the Toledo group file exchange. Questions and feedback session after the Christmas break.
 
-This file is the working plan. It is derived from the submitted proposal and the instructor's report guidelines, and it should be updated as decisions are made.
+**Status (29 November 2026):** all experiments are run and a complete draft report exists: `report/secom-doe-report.docx` (Word, built on the KU Leuven template of example report 3) and `report/secom-doe-report.pdf` (rendered check copy). Open items for the team are listed at the end of this file.
 
-## What was proposed
+## Variables
 
-Source: `proposal/project-proposal.pdf`.
+| Role | Variable | Definition |
+|---|---|---|
+| Response | ROC-AUC | Mean area under the ROC curve over the 5 test folds of one partition of the development runs (5-fold stratified cross-validation). Probability that a random failed run gets a higher risk score than a random passed run. |
+| Factor A | Learning rate | 0.02 and 0.2; center 0.063 |
+| Factor B | Number of trees | 100 and 600; center 245 |
+| Factor C | Maximum leaves per tree | 8 and 64; center 23 |
+| Factor D | Sensors kept (top k) | 30 and 300; center 95. Sensors ranked by the one-way ANOVA F statistic on the training folds |
+| Factor E | Fail-class weight | 1 and 14; center 3.74 |
+| Block | Partition | A random stratified 5-fold split of the development runs, identified by its seed. All settings of an experiment share the same partitions. |
+| Fixed | Classifier settings | scikit-learn HistGradientBoostingClassifier, minimum 20 runs per leaf, 255 bins, no early stopping, random_state 0 |
+| Fixed | Preprocessing | Inside every training fold: drop sensors missing in more than 50% of runs, median imputation, drop constant sensors, keep top k |
+| Fixed | Data split | Runs sorted by time. Development: oldest 80% (1,254 runs, 92 fails). Holdout: newest 20% (313 runs, 12 fails), used once at the end |
 
-- **Data:** UCI SECOM semiconductor manufacturing data set, 1,567 production runs, 591 sensor signals, 104 failures. License CC BY 4.0.
-- **System under study:** a gradient-boosted classifier that predicts pass or fail from the sensor signals.
-- **Response:** ROC-AUC of the classifier on held-out data.
-- **Factors, two levels each plus a center point:**
+All factors are coded -1 and +1 on a log10 scale; the center point is the geometric mean of the two levels. Integer factors are rounded.
 
-| Factor | Low | High | Center |
+## Experiments and main results
+
+| # | Experiment | Design | Main result |
 |---|---|---|---|
-| Learning rate | 0.02 | 0.2 | yes |
-| Number of trees | 100 | 600 | yes |
-| Maximum leaves per tree | 8 | 64 | yes |
-| Sensors kept, top k | 30 | 300 | yes |
-| Fail-class weight | 1 | 14 | yes |
+| 1 | Noise study | Center setting on 100 partitions | Run response mean 0.718, sd 0.019; normal (AD P = 0.11); 3 blocks detect effects of 0.013 |
+| 2 | Screening | 2^5 full factorial + center point, 3 blocks (99 runs) | D dominates (+0.059, 65% of variation); E negative (-0.013); AD, BD, AC interactions; curvature P = 0.001; blocks F = 36 |
+| 2b | Fractions | Re-analysis as 2^(5-1) (I = ABCDE) and 2^(5-2) (I = ABD = ACE) | Half fraction recovers all important effects; quarter fraction hides E and credits AD to B |
+| 3 | One-factor study | D at 6 levels, 10 partitions | Rise from 0.670 (30 sensors) to 0.736 (300), plateau from about 120; RCBD F = 28.7; quadratic regression with CI and PI |
+| 4 | Steepest ascent | 7 points along D, 3 blocks | Best with all 446 usable sensors (0.737) |
+| 5 | Central composite design | Face-centered CCD in A, B, C, D, 3 blocks (75 runs) | Only D significant; surface is a plateau; stationary point is a far-away saddle; optimum lr 0.065, 100 trees, 8 leaves, all sensors, weight 1 (predicted 0.738) |
+| 6 | Confirmation | 4 configurations on 20 fresh partitions | Optimum 0.744 vs default 0.735; paired t P = 0.004 (unpaired would miss it, P = 0.07) |
+| 7 | Holdout check | Fit on all development runs; plus 20 refits on 90% subsamples | All configurations drop to about 0.61-0.63; optimum vs default not different (paired t over refits, P = 0.19); process drift exceeds tuning gain |
 
-- **Design:** Step 1 is a full 2^5 factorial with a center point, three repetitions per run using three different random train-test splits. Step 2 is a response-surface study around the promising region, with a final check on the newest 20 percent of runs as a time-ordered validation set.
-- **Tooling:** Python with scikit-learn and pandas on a laptop or Google Colab, Minitab or R for the statistics, about 10 seconds per run.
+Exact numbers are in `results/summary.json` and `results/tables/`.
 
-## What the report must contain
+## The six required analyses and where they are
 
-Source: `brief/project-report-guidelines.pdf`.
+| # | Required analysis | Where |
+|---|---|---|
+| 1 | Probability plots of a large data set: normal, lognormal, Weibull | Notebook 01 (226 sensors, three shown) and notebook 02 (500 fold AUC values); report 4.1 |
+| 2 | Response versus one factor with error bars and box plots | Notebook 04; report 4.2 |
+| 3 | Decision making for two and multiple samples | Notebooks 01, 04, 06 (F test, pooled and paired t, one-way ANOVA, RCBD, Fisher LSD, two-proportion z); report 4.3 and 4.7 |
+| 4 | Single and multiple regression with CI, PI and hypothesis tests | Notebooks 03 and 04; report 4.4 |
+| 5 | Full and fractional factorial for at least four factors | Notebook 03; report 4.5 |
+| 6 | Response surface method to find the optimum | Notebook 05; report 4.6 |
 
-- 4 to 6 pages per person, so 8 to 12 pages for the team. No theory or formulas; refer to the textbook. State the calculation method and its conditions, for example the seven-step hypothesis testing procedure.
-- All figures, graphs and tables go in an appendix of fewer than 20 pages.
-- Structure: 1 Introduction, about half a page. 2 Experimental set-up including definition of variables, about one page. 3 Results, about one page. 4 Statistical analysis and discussion, three to four pages.
+## Reproducing everything
 
-Six analyses are mandatory. The plan column is the current intent, not a decision.
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+python -m ipykernel install --user --name secom-doe
+# run the notebooks in order (each writes figures, tables and results/summary.json)
+for nb in project/notebooks/0*.ipynb; do jupyter execute --inplace "$nb"; done
+# build the report, then update its table of contents and export a PDF with LibreOffice's Python
+python project/report/build_report.py
+/usr/bin/python3 project/report/finalize_docx.py project/report/secom-doe-report_draft.docx project/report/secom-doe-report.docx project/report/secom-doe-report.pdf
+```
 
-| # | Required analysis | Plan | Status |
-|---|---|---|---|
-| 1 | Probability plots of a large data set: normal, lognormal, Weibull | Use SECOM sensor columns as the large data set, since ROC-AUC is bounded in [0, 1] and a handful of AUC values is not a large data set. Choose two or three sensors with different shapes | To decide |
-| 2 | Response versus one factor with error bars, and box plots | ROC-AUC against each factor across the three repetitions, mean with standard error bars, plus box plots per level | Planned |
-| 3 | Decision making for two and multiple samples | Two-sample t-test between the levels of one factor; one-way ANOVA across levels including the center point; check variance assumptions first | Planned |
-| 4 | Single or multiple regression with CI, PI and hypothesis testing | Multiple regression of AUC on coded factors, confidence and prediction intervals, t-tests on coefficients, significance of regression | Planned |
-| 5 | Full and fractional factorial design for at least four factors | 2^5 full factorial, then re-analyze as a 2^(5-1) half fraction with a chosen generator and compare aliased estimates with the full design | Planned |
-| 6 | Response surface methodology to find the optimum | Central composite or Box-Behnken design on the two or three most significant factors, fit a second-order model, locate the optimum, validate on the newest 20 percent of runs | Planned |
-
-## Open questions
-
-- Which sensor columns feed the probability plots, and how missing values in SECOM are handled before any analysis.
-- Whether repetitions should be random splits only, or also different random seeds of the booster, since both contribute to the run-to-run variance that the tests rely on.
-- Whether AUC should be transformed, for example with a logit, before regression, since a bounded response can violate the constant-variance assumption near 1.
-- Statistics in Python throughout, or Python for the model runs and Minitab for the analysis, as the proposal suggests. Doing everything in Python keeps the report reproducible from this repository.
+Model fits are cached in `data/processed/*_folds.csv` with a signature of the design, the seeds and the protocol, so re-running a notebook reuses them unless something changed. A full run from scratch takes about an hour on four cores.
 
 ## Folder layout
 
@@ -56,19 +68,18 @@ Six analyses are mandatory. The plan column is the current intent, not a decisio
 |---|---|
 | `brief/` | Instructor documents: report guidelines, blank proposal template |
 | `proposal/` | The submitted proposal |
-| `examples/` | Three anonymized past reports distributed by the instructor |
-| `data/raw/` | SECOM data as downloaded, never edited |
-| `data/processed/` | Cleaned tables and the design matrix with run results |
-| `notebooks/` | Analysis notebooks, named `NN_<topic>.ipynb` in execution order |
-| `results/figures/`, `results/tables/` | Every figure and table that appears in the report, generated by a notebook |
-| `report/` | Report drafts and the final submission |
+| `examples/` | Three anonymized past reports distributed by the instructor; example 3 is the report template |
+| `data/raw/` | `uci-secom.csv`, the Kaggle export of the UCI SECOM data as uploaded, never edited |
+| `data/processed/` | Cached fold-level results of every experiment |
+| `src/secom_doe/` | Analysis package: configuration, data split, model pipeline and evaluator, designs, statistics, plots, results store |
+| `notebooks/` | `01_data-audit` to `06_validation`, executed, each with a guide cell |
+| `results/figures/`, `results/tables/` | Every figure and table of the report; `results/summary.json` holds every number quoted in the text |
+| `report/` | Report builder (`build_report.py`, `sections.py`, `appendix_plan.py`, `docx_builder.py`, `finalize_docx.py`) and the built report |
 
-## Example reports
+## Open items for the team
 
-| File | What it shows | Caution |
-|---|---|---|
-| `examples/01_mof-crystal-shape-factorial.docx` | 2014, 38 pages. Electrochemical synthesis of metal-organic framework crystals, Minitab optimal fractional factorial, ANOVA, cubic regression with CI and PI, hypothesis tests on replicates | Mixed Dutch and English, Minitab only, several caption and numbering errors |
-| `examples/02_double-wall-panel-vibration.docx` | 2014, 25 pages, in Dutch. Transfer function of a double-wall panel, the full toolkit from probability plots to a half-fraction factorial, each test in the seven-step format | Minitab output pasted as images, no RSM |
-| `examples/03_statapult-mm-launch-factorial.docx` | 2016-17, 25 pages. M&M statapult, 2^4 full factorial with 20 replicates, contrasts, ANOVA, 2^(4-1) half fraction | Excel charts, some caption shifts, no RSM |
-
-The examples predate the current guidelines and none of them includes response surface methodology, which is now mandatory. Use them for structure and tone, not as a checklist.
+- Add both student numbers to the cover page if the course expects them.
+- Check the department line in the template header ("departement materiaalkunde") against the department that runs the course this year.
+- Read the report end to end and make it yours: the feedback session after Christmas asks questions about it.
+- Keep or edit the sentence in section 2.4 that declares the AI assistance; it matches what the proposal declared.
+- Textbook references are given by chapter; add section numbers from your copy where you want them.

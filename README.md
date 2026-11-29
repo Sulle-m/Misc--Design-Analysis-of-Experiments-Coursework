@@ -75,7 +75,16 @@ The distributed notebooks were saved with Python 3.10 to 3.14. Any current Pytho
 | `project/proposal/project-proposal.pdf` | Project-Proposal-SMK-JK.pdf | none (submitted by the team) | Our proposal: factorial and RSM study of a machine-learning wafer-fault detector on the SECOM data set | Submitted |
 | `project/examples/01_mof-crystal-shape-factorial.docx` | Example 1.docx | Course Documents > Project | Past report, 2014: metal-organic framework crystal shape, fractional factorial, regression, Minitab | Reference |
 | `project/examples/02_double-wall-panel-vibration.docx` | Example 2.docx | Course Documents > Project | Past report, 2014, in Dutch: double-wall panel transfer function, full course toolkit, Minitab | Reference |
-| `project/examples/03_statapult-mm-launch-factorial.docx` | Example 3.docx | Course Documents > Project | Past report, 2016-17: M&M statapult, 2^4 full and half-fraction factorial, Excel | Reference |
+| `project/examples/03_statapult-mm-launch-factorial.docx` | Example 3.docx | Course Documents > Project | Past report, 2016-17: M&M statapult, 2^4 full and half-fraction factorial, Excel. Template of our report | Reference |
+| `project/data/raw/uci-secom.csv` | archive.zip > uci-secom.csv | none (Kaggle export of UCI SECOM) | 1,567 runs, 590 sensors, time stamp and pass/fail label | Raw data, never edited |
+| `project/notebooks/01_data-audit.ipynb` | none (own work) | none | Data audit, time split, sensor probability plots | Complete |
+| `project/notebooks/02_noise-study.ipynb` | none (own work) | none | Response noise at the center setting over 100 partitions, power of the design | Complete |
+| `project/notebooks/03_factorial-screening.ipynb` | none (own work) | none | 2^5 factorial with center point in 3 blocks, effects, ANOVA, regression, half and quarter fractions | Complete |
+| `project/notebooks/04_one-factor-study.ipynb` | none (own work) | none | Sensors kept at 6 levels: error bars, box plots, two- and multi-sample tests, regression with CI and PI | Complete |
+| `project/notebooks/05_response-surface.ipynb` | none (own work) | none | Steepest ascent, face-centered CCD, second-order model, canonical analysis, optimum | Complete |
+| `project/notebooks/06_validation.ipynb` | none (own work) | none | Confirmation on fresh partitions, time-ordered holdout, refit robustness check | Complete |
+| `project/src/secom_doe/` | none (own work) | none | Analysis package used by the notebooks | Complete |
+| `project/report/secom-doe-report.docx` | none (own work) | none | Project report built from the results on the example 3 template; PDF copy next to it | Draft for team review |
 
 ## Known defects in distributed notebooks
 

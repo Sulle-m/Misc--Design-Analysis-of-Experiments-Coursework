@@ -5,8 +5,10 @@ scipy
 matplotlib
 jupyterlab
 ipykernel
-# Project: data handling, classifier, regression and ANOVA, experimental designs
+# Project: data handling, classifier, regression and ANOVA
 pandas
 scikit-learn
 statsmodels
-pyDOE3
+# Report: notebook execution and Word document generation
+nbclient
+python-docx

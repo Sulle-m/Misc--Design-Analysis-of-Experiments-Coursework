@@ -25,9 +25,11 @@ This is the coursework repository of Sulaiman Malik for *Design and Analysis of 
 
 ## Rules for the project
 
-- The project is a factorial and response-surface study of a gradient-boosted wafer-fault classifier on the UCI SECOM data set, with ROC-AUC as the response. The proposal is `project/proposal/project-proposal.pdf`; the required analyses and the plan are in `project/README.md`.
+- The project is a factorial and response-surface study of a gradient-boosted wafer-fault classifier on the UCI SECOM data set, with ROC-AUC as the response. The proposal is `project/proposal/project-proposal.pdf`; the variables, protocol, results and open items are in `project/README.md`.
 - Analysis notebooks live in `project/notebooks/` named `NN_<topic>.ipynb` in execution order. Raw data in `project/data/raw/`, derived tables in `project/data/processed/`, figures and tables for the report in `project/results/`, report drafts in `project/report/`.
 - Every figure or table used in the report is produced by a notebook in `project/notebooks/` and saved to `project/results/`, never pasted by hand.
+- Every number quoted in the report text is read from `project/results/summary.json`, which the notebooks write; the report is regenerated with `project/report/build_report.py` and finalized with `project/report/finalize_docx.py` (system Python with the LibreOffice bridge). Edit the text in `project/report/sections.py` and the appendix in `project/report/appendix_plan.py`, not in the .docx.
+- Environment: `python -m venv .venv`, `pip install -r requirements.txt`, kernel name `secom-doe`. Model fits are cached in `project/data/processed/` and reused when the design, seeds and protocol are unchanged.
 
 ## Writing style for prose in this repository
 
