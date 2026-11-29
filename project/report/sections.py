@@ -38,6 +38,12 @@ def a4(x):
     return f"{x:.4f}"
 
 
+def and_list(items) -> str:
+    """['A', 'C', 'D'] -> 'A, C and D'."""
+    items = list(items)
+    return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1]
+
+
 def seven(rep, title, steps):
     """Seven-step procedure as a compact numbered list under a bold lead-in.
 
@@ -247,182 +253,214 @@ def probability_plots(rep, R):
 def one_factor(rep, R):
     rep.h2("Response as a function of one factor")
     o = pd.DataFrame(OF["summary"])
+    bo = {float(k): v for k, v in OF["box_outliers"].items()}
+    out_txt = and_list([f"{WORDS[v]} at {k:g}" for k, v in sorted(bo.items()) if v])
     rep.para(
         "The number of sensors kept (D), the factor with the largest effect in the screening, was set to six levels "
-        "equally spaced on the log scale between 30 and 300 while the other factors stayed at the center. Every level "
+        "equally spaced on the log scale between 30 and 300, while the other factors stayed at the center. Every level "
         f"was evaluated on the same ten partitions ({R.ref('f:ofat')}, {R.ref('t:ofatsum')}). The error bars (95% "
-        "confidence intervals on the mean) and the box plots show the same picture: a steep rise up to about 120 "
-        "sensors and a plateau after it. The box plots also show that the spread between partitions is similar at most "
-        "levels (it is smallest at 75 sensors), and the thin lines, one per partition, show that a partition that is "
-        "hard at one level tends to be hard at the others, which is why the partitions should be treated as blocks.")
+        "confidence intervals on the mean) and the box plots show the same picture: the AUC rises at every step, from "
+        f"{a3(o['Mean'].iloc[0])} with 30 sensors to {a3(o['Mean'].iloc[-1])} with 300, with smaller gains toward the "
+        f"top. The spread between partitions is similar at all levels (standard deviations {o['SD'].min():.3f} to "
+        f"{o['SD'].max():.3f}); the box plots flag single partitions as outliers ({out_txt} sensors) without a "
+        "systematic pattern. The thin lines, one per partition, cross often: a partition that is hard at one level is "
+        "not necessarily hard at another.")
 
 
 def two_multi(rep, R):
     rep.h2("Decision making for two and multiple samples")
     t = OF["two_sample"]
     crd, rcbd = pd.DataFrame(OF["crd"]), pd.DataFrame(OF["rcbd"])
+    hl, ll = f"{t['high_level']:g}", f"{t['low_level']:g}"
     rep.para(
-        f"All tests use α = 0.05 and the seven-step procedure of the textbook (Chapters 4 and 5); a summary is "
-        f"given in {R.ref('t:tests')}. The first two compare the extreme levels of the one-factor study, "
-        f"{t['high_level']:g} and {t['low_level']:g} sensors, ten partitions each.")
+        "All tests use α = 0.05. The main ones are written out with the seven-step procedure of the textbook "
+        f"(Montgomery et al., 2011, Chapters 4 and 5), and all are summarized in {R.ref('t:tests')}. The first two "
+        f"compare the extreme levels of the one-factor study, {hl} and {ll} sensors, ten partitions each.")
     seven(rep, "F test on the ratio of two variances", [
-        f"the variances σ_{{1}}^{{2}} and σ_{{2}}^{{2}} of the AUC with {t['high_level']:g} and {t['low_level']:g} sensors.",
+        f"the variances σ_{{1}}^{{2}} and σ_{{2}}^{{2}} of the AUC with {hl} and {ll} sensors.",
         "σ_{1}^{2} = σ_{2}^{2}.", "σ_{1}^{2} is not equal to σ_{2}^{2}.",
-        "the ratio of the sample variances, F distribution with 9 and 9 degrees of freedom; requires normal populations "
-        f"(Anderson-Darling: {P(t['high_AD_p'])} and {P(t['low_AD_p'])}).",
+        "f_{0} = s_{1}^{2}/s_{2}^{2}, F distribution with 9 and 9 degrees of freedom; requires normal populations "
+        f"(Anderson-Darling: {P(t['high_AD_p'])} and {P(t['low_AD_p'])}) and independent samples.",
         f"P < 0.05, equivalently f_{{0}} < {t['F_crit'][0]:.3f} or f_{{0}} > {t['F_crit'][1]:.3f}.",
         f"s_{{1}} = {a4(t['sd_high'])}, s_{{2}} = {a4(t['sd_low'])}, f_{{0}} = {t['F0']:.3f}, {P(t['F_P'])}.",
-        "H_{0} is not rejected. The 30-sensor sample fails the normality check because of two outlying partitions, "
-        "and the F test is sensitive to non-normality, so this conclusion is approximate; the paired t test below "
-        "needs only normal differences and is the more reliable comparison."])
+        "H_{0} is not rejected. The two samples share the ten partitions, so they are not independent; the "
+        f"Pitman-Morgan test for paired samples agrees (t_{{0}} = {t['pitman_t']:.2f}, {t['pitman_df']} degrees of "
+        f"freedom, {P(t['pitman_P'])})."])
     seven(rep, "Paired t test on the difference in means", [
-        f"the mean difference μ_{{D}} in AUC between {t['high_level']:g} and {t['low_level']:g} sensors on the same partition.",
+        f"the mean difference μ_{{D}} in AUC between {hl} and {ll} sensors on the same partition.",
         "μ_{D} = 0.", "μ_{D} is not equal to 0.",
-        "the paired t statistic of the ten differences, t distribution with 9 degrees of freedom; requires "
-        f"approximately normal differences (Anderson-Darling test of the differences: {P(t['diff_AD_p'])}).",
+        "t_{0} = mean difference divided by its standard error, t distribution with 9 degrees of freedom; requires "
+        f"approximately normal differences (Anderson-Darling: {P(t['diff_AD_p'])}).",
         "P < 0.05.",
         f"mean difference {a4(t['mean_diff'])}, standard deviation {a4(t['sd_diff'])}, t_{{0}} = {t['t_paired']:.2f}, "
         f"{P(t['P_paired'])}; 95% confidence interval ({a4(t['ci_diff_paired'][0])}, {a4(t['ci_diff_paired'][1])}).",
-        f"H_{{0}} is rejected: keeping {t['high_level']:g} sensors instead of {t['low_level']:g} raises the AUC by about "
-        f"{t['mean_diff']:.3f}."])
+        f"H_{{0}} is rejected: keeping {hl} sensors instead of {ll} raises the AUC by about {t['mean_diff']:.3f}, and "
+        f"{'all ten' if OF['paired_diff_positive'] == 10 else WORDS.get(OF['paired_diff_positive'], OF['paired_diff_positive'])} "
+        f"partitions gain ({OF['paired_diff_min']:.3f} to {OF['paired_diff_max']:.3f})."])
     rep.para(
-        f"The pooled two-sample t test, which ignores the pairing, also rejects (t_{{0}} = {t['t_pooled']:.2f}, 18 degrees "
-        f"of freedom, {P(t['P_pooled'])}). Pairing raised the test statistic from {t['t_pooled']:.1f} to "
-        f"{t['t_paired']:.1f} because the two AUC values of one partition are correlated (r = {t['corr']:.2f}); with only "
-        "nine degrees of freedom instead of 18, both P-values end up below 0.0001.")
+        f"The pooled two-sample t test reaches the same decision (t_{{0}} = {t['t_pooled']:.2f}, {t['df_pooled']} "
+        f"degrees of freedom, {P(t['P_pooled'])}). Here pairing gains nothing, because the two AUC values of a "
+        f"partition are uncorrelated (r = {t['corr']:.2f}): a partition that is hard with {ll} sensors is not hard "
+        f"with {hl}. This is the D-by-partition interaction that the screening also shows (Section 4.5).")
     r1, r2 = crd.iloc[0], rcbd.iloc[0]
     blk = rcbd.iloc[1]
     mse1, mse2 = crd.iloc[1]["MS"], rcbd.iloc[2]["MS"]
     seven(rep, "Randomized complete block ANOVA of the six levels", [
         "the mean AUC at the six levels of sensors kept.",
         "all six level means are equal.", "at least two level means differ.",
-        "the ratio of the treatment mean square to the error mean square, F distribution with "
-        f"{int(r2['DF'])} and {int(rcbd.iloc[2]['DF'])} degrees of freedom; the ten partitions are the blocks; requires "
+        "f_{0} = treatment mean square divided by error mean square, F distribution with "
+        f"{int(r2['DF'])} and {int(rcbd.iloc[2]['DF'])} degrees of freedom, with the ten partitions as blocks; requires "
         "normal errors with constant variance and no treatment-by-block interaction.",
         "P < 0.05.",
-        f"f_{{0}} = {r2['F']:.2f}, {P(r2['P'])}; the block effect has f_{{0}} = {blk['F']:.2f}, {P(blk['P'])} "
+        f"f_{{0}} = {r2['F']:.2f}, {P(r2['P'])}; for the blocks f_{{0}} = {blk['F']:.2f}, {P(blk['P'])} "
         f"({R.ref('t:ofatanova')}).",
         "H_{0} is rejected: the number of sensors kept changes the mean AUC."])
     rep.para(
         f"The completely randomized one-way ANOVA reaches the same decision (f_{{0}} = {r1['F']:.2f}, {P(r1['P'])}), "
-        f"but blocking reduced the error mean square from {mse1:.6f} to {mse2:.6f}, a {100 * (1 - mse2 / mse1):.0f}% "
-        "reduction, because the partition-to-partition variation is removed from the error. Fisher's least "
-        f"significant difference ({a4(OF['lsd'])}, {OF['lsd_df']} degrees of freedom) separates "
-        f"{OF['lsd_pairs_significant']} of the {OF['lsd_pairs_total']} pairs of levels ({R.ref('t:lsd')}); the levels "
-        "from 119 sensors upward cannot be distinguished, which confirms the plateau.")
+        f"but blocking reduced the error mean square from {mse1:.6f} to {mse2:.6f}, by "
+        f"{100 * (1 - mse2 / mse1):.0f}%. Fisher's least significant difference ({a4(OF['lsd'])}, {OF['lsd_df']} degrees "
+        f"of freedom) separates {OF['lsd_pairs_significant']} of the {OF['lsd_pairs_total']} pairs of levels "
+        f"({R.ref('t:lsd')}); only neighboring levels from 75 sensors upward cannot be told apart.")
+    rt, wc = D["runs_test"], D["weekly_chi2"]
     rep.para(
-        f"A two-proportion z test shows that the fail rate itself is not stable in time: {pct(D['dev_fail_rate'])} in the "
-        f"development period against {pct(D['holdout_fail_rate'])} in the holdout period (z_{{0}} = {D['prop_test_z0']:.2f}, "
-        f"{P(D['prop_test_p'])}, H_{{0}}: equal proportions rejected). The holdout period is therefore not a "
-        "random sample of the same process state, a point that returns in the validation.")
+        f"**Fail rate in time.** A two-proportion z test compares the fail rates of the two periods: "
+        f"{pct(D['dev_fail_rate'])} in the development period against {pct(D['holdout_fail_rate'])} in the holdout "
+        f"period (z_{{0}} = {D['prop_test_z0']:.2f}, {P(D['prop_test_p'])}). The test assumes independent production "
+        "runs with one fail probability per period, and the data contradict that condition. In the development period "
+        f"the fails cluster in time (runs test: {rt['runs']} runs of passes and fails against {rt['expected']:.1f} "
+        f"expected, z_{{0}} = {rt['z']:.2f}, {P(rt['P'])}), and the weekly fail rate varies from "
+        f"{pct(D['weekly_rate_min'])} to {pct(D['weekly_rate_max'])} (chi-square test of homogeneity over the "
+        f"{wc['weeks']} weeks with at least 20 runs: χ^{{2}} = {wc['chi2']:.1f}, {wc['df']} degrees of freedom, "
+        f"{P(wc['P'])}; {R.ref('f:data')}). With the variance inflated by the observed dispersion (factor "
+        f"{D['dispersion_phi']:.1f}), the z test gives {P(D['prop_test_p_adj'])}. The two periods do not differ in "
+        "their overall fail rate, but the rate is not stable from week to week.")
 
 
 def regression(rep, R):
     rep.h2("Regression with confidence and prediction intervals")
     lin, quad = OF["linear"], OF["quadratic"]
     cq = {c["Term"]: c for c in quad["coefficients"]}
-    b1, b2 = cq["x (coded level)"]["Coef"], cq["x squared"]["Coef"]
-    x_peak = -b1 / (2 * b2)
-    k_peak = 95 * 10 ** (0.5 * x_peak)
+    bl = OF["blocked"]
+    chosen = OF["chosen_model"]
     ints = {r["Level"]: r for r in OF["intervals"]}
     i300 = ints[300.0] if 300.0 in ints else list(ints.values())[-1]
+    m = lin if chosen == "linear" else quad
     rep.para(
-        "**Single regression.** The AUC of the one-factor study was regressed on the coded level x of sensors kept "
-        f"(-1 for 30, +1 for 300 sensors; textbook Chapter 6). The straight line explains {100 * lin['R2']:.0f}% of the "
-        f"variation and its lack-of-fit test, which uses the replicates at each level as pure error, does not reject "
-        f"({P(lin['lof']['P'])}). Adding a quadratic term raises R^{{2}} to {100 * quad['R2']:.0f}%, and the t test "
-        f"on its coefficient rejects H_{{0}}: β_{{2}} = 0 (t_{{0}} = {cq['x squared']['T']:.2f}, "
-        f"{P(cq['x squared']['P'])}). The quadratic model was therefore retained ({R.ref('t:ofatreg')}); the "
-        f"F test for significance of regression gives f_{{0}} = {quad['F']:.1f} ({P(quad['F_P'])}). Its maximum lies "
-        f"at x = {x_peak:.2f}, about {k_peak:.0f} sensors, just beyond the studied range. At 300 sensors the model "
-        f"predicts a mean AUC of {a3(i300['fit'])} with a 95% confidence interval of ({a3(i300['CI low'])}, "
-        f"{a3(i300['CI high'])}); a single new partition is expected within the 95% prediction interval "
-        f"({a3(i300['PI low'])}, {a3(i300['PI high'])}) ({R.ref('f:ofatreg')}, {R.ref('t:ofatint')}). The prediction "
+        "**Simple regression.** The AUC of the one-factor study was regressed on the coded level x of sensors kept "
+        f"(-1 for 30, +1 for 300 sensors; Montgomery et al., 2011, Chapter 6). The straight line explains "
+        f"{100 * lin['R2']:.0f}% of the variation (f_{{0}} = {lin['F']:.1f} for significance of regression, "
+        f"{P(lin['F_P'])}), and its lack-of-fit test, with the ten runs at each level as replicates, does not reject "
+        f"({P(lin['lof']['P'])}). A quadratic term is {'not ' if cq['x squared']['P'] >= 0.05 else ''}significant "
+        f"(t_{{0}} = {cq['x squared']['T']:.2f}, {P(cq['x squared']['P'])}), so the {chosen} model was retained "
+        f"({R.ref('t:ofatreg')}); its residuals are normal (Anderson-Darling: "
+        f"{P(OF['lin_resid_AD_p'] if chosen == 'linear' else OF['quad_resid_AD_p'])}). At 300 sensors it predicts a "
+        f"mean AUC of {a3(i300['fit'])} with a 95% confidence interval of ({a3(i300['CI low'])}, {a3(i300['CI high'])}); "
+        f"the AUC of a single new partition is expected to fall within the 95% prediction interval "
+        f"({a3(i300['PI low'])}, {a3(i300['PI high'])}; {R.ref('f:ofatreg')}, {R.ref('t:ofatint')}). The prediction "
         f"interval is {(i300['PI high'] - i300['PI low']) / (i300['CI high'] - i300['CI low']):.1f} times as wide as the "
-        "confidence interval because it includes the partition-to-partition variation of a single run.")
+        "confidence interval because it includes the partition-to-partition variation of a single run. The textbook "
+        "fit treats the 60 runs as independent, although the partitions are shared by all levels. With the partitions "
+        f"as blocks the quadratic term becomes borderline ({P(bl['quad_x2_P'])}), and the fitted gain from "
+        f"{bl['mid_level']:g} to {bl['high_level']:g} sensors, {bl['gain_mid_to_high']:.3f}, is significant "
+        f"(t_{{0}} = {bl['gain_t']:.2f}, {bl['gain_df']} degrees of freedom, {P(bl['gain_P'])}). More sensors give "
+        "diminishing but not vanishing returns within the studied range.")
     rg = SC["regression"]
+    co = {c["Term"]: c for c in SC["coefficients"]}
     preds = {r["Point"].split(" ")[0]: r for r in SC["predictions"]}
     bc, ce = preds["best"], preds["center"]
+    sig_t = [t for t in co if t != "Constant" and co[t]["P"] < 0.05]
+    ns_t = [t for t in co if t != "Constant" and co[t]["P"] >= 0.05]
+    bcs = SC["best_corner"]
     rep.para(
-        "**Multiple regression.** The reduced model of the factorial (Section 4.5) was refitted as a multiple regression "
-        "of the AUC on the coded factors, using the 96 factorial runs and leaving the blocks out so that the error "
-        f"includes the partition-to-partition variation and the prediction interval applies to a new partition "
-        f"({R.ref('t:regcoef')}, {R.ref('t:reganova')}). The model has {rg['p'] - 1} terms, R^{{2}} = {100 * rg['R2']:.1f}%, "
-        f"adjusted R^{{2}} = {100 * rg['R2_adj']:.1f}% and predicted R^{{2}} = {100 * rg['R2_pred']:.1f}%; the F test for "
-        f"significance of regression gives f_{{0}} = {rg['F']:.1f} with {rg['F_df1']} and {rg['F_df2']} degrees of "
-        f"freedom ({P(rg['F_P'])}). At the best corner ({SC['best_corner_label']}) it predicts {a3(bc['fit'])} with "
-        f"95% CI ({a3(bc['CI low'])}, {a3(bc['CI high'])}) and PI ({a3(bc['PI low'])}, {a3(bc['PI high'])}); the "
-        f"observed mean of that treatment, {a3(bc['Observed mean (3 blocks)'])}, lies inside the confidence interval "
-        f"({R.ref('t:regpred')}). At the center the model predicts {a3(ce['fit'])}, but the observed center mean is "
-        f"{a3(ce['Observed mean (3 blocks)'])}, far outside the confidence interval ({a3(ce['CI low'])}, "
-        f"{a3(ce['CI high'])}): a model with only linear and interaction terms cannot represent the middle of the "
-        "region, which the curvature test of the next section confirms formally.")
+        f"**Multiple regression.** The reduced model of the factorial (Section 4.5: {and_list(SC['selected_terms'])}) "
+        "was written as a multiple regression on the 96 factorial runs, with two block indicators for the partitions "
+        f"({R.refs('t:regcoef', 't:reganova')}). The factor terms are jointly significant (partial "
+        f"f_{{0}} = {rg['F_terms']:.1f} with {rg['F_terms_df1']} and {rg['F_terms_df2']} degrees of freedom, "
+        f"{P(rg['F_terms_P'])}); with the blocks the model has R^{{2}} = {100 * rg['R2']:.1f}%, adjusted "
+        f"R^{{2}} = {100 * rg['R2_adj']:.1f}% and predicted R^{{2}} = {100 * rg['R2_pred']:.1f}%. The t tests reject "
+        f"H_{{0}}: β = 0 for {and_list(sig_t)}"
+        + (f", but not for {and_list(ns_t)}, which stays in the model because AC contains it (hierarchy)" if ns_t else "")
+        + f". At the best corner ({SC['best_corner_label']}: learning rate 0.02, 100 trees, 8 leaves, 300 sensors, "
+        f"fail-class weight 1) the model predicts {a3(bc['fit'])} with 95% CI ({a3(bc['CI low'])}, {a3(bc['CI high'])}) "
+        f"and PI ({a3(bc['PI low'])}, {a3(bc['PI high'])}); the observed mean of that treatment, "
+        f"{a3(bc['Observed mean (3 blocks)'])}, lies inside the confidence interval ({R.ref('t:regpred')}). B and E are "
+        "not in the model, so the prediction holds for both of their levels; the cheaper levels were taken. At the "
+        f"center the model predicts {a3(ce['fit'])} (CI {a3(ce['CI low'])} to {a3(ce['CI high'])}) and the observed "
+        f"center mean is {a3(ce['Observed mean (3 blocks)'])}, consistent with the absence of curvature. The residuals "
+        f"are normal (Anderson-Darling: {P(SC['resid_AD_p'])}) with constant spread against the fitted values "
+        f"({R.ref('f:resid')}).")
 
 
 def factorial(rep, R):
     rep.h2("Full and fractional factorial design")
-    gD, gE = eff("D"), eff("E")
-    ad, bd, ac, abc = eff("AD"), eff("BD"), eff("AC"), eff("ABC")
+    gD, gA, gAC, gE = eff("D"), eff("A"), eff("AC"), eff("E")
+    ad = SC["additivity"]
     an = {r["Source"]: r for r in SC["anova_grouped"]}
     rep.para(
         f"The 2^{{5}} design with a center point was run in three blocks, 99 runs in all ({R.ref('t:design')}). The 31 "
         "effects were estimated with contrasts and tested with an ANOVA that contains, in this order, the blocks, the "
-        f"31 effects and a single-degree-of-freedom curvature term ({R.ref('t:effects')}, {R.ref('t:anova')}; "
-        f"textbook Chapter 7). The error mean square, {SC['mse']:.6f} on {SC['df_error']} degrees of freedom, gives a "
-        f"standard error of {SC['se_effect']:.4f} for every effect. Six effects are significant at α = 0.05; the "
-        f"normal probability plot and the Pareto chart single out the same ones ({R.ref('f:effects')}):")
-    rep.bullets([
-        f"**D, sensors kept:** +{gD['effect']:.4f} (t_{{0}} = {gD['T']:.1f}), {gD['% contribution']:.0f}% of the total "
-        "variation. Ranking the sensors and keeping more of them is by far the most important decision.",
-        f"**E, fail-class weight:** {gE['effect']:.4f} ({P(gE['P'])}). Weighting the rare fails more heavily makes "
-        "the ranking worse. A likely explanation is that the trees then concentrate on the roughly 74 fails of each training set "
-        "and overfit them, while ROC-AUC, which depends only on the order of the scores, gains nothing from the shift "
-        "of the decision threshold that weighting is meant to produce.",
-        f"**AD, BD, AC:** +{ad['effect']:.4f}, +{bd['effect']:.4f} and +{ac['effect']:.4f}. A higher learning rate and "
-        "more trees help a little when many sensors are kept and hurt when few are kept, and a higher learning rate "
-        f"hurts with small trees but not with large ones ({R.ref('f:inter')}).",
-        f"**ABC:** {abc['effect']:.4f} ({P(abc['P'])}), the only significant interaction of higher order. It is "
-        "borderline, and with 31 tests about 1.5 false positives are expected by chance; it was kept in the reduced "
-        "model together with the lower-order terms it contains (hierarchy).",
-    ])
+        f"31 effects and a single-degree-of-freedom curvature term ({R.refs('t:effects', 't:anova')}; "
+        f"Montgomery et al., 2011, Chapter 7). The error mean square, {SC['mse']:.6f} on {SC['df_error']} degrees of "
+        f"freedom, gives a standard error of {SC['se_effect']:.4f} for every effect. Three effects are significant at "
+        f"α = 0.05 ({R.ref('f:effects')}).")
     rep.para(
-        f"The learning rate, the number of trees and the number of leaves have no significant main effect "
-        f"({R.ref('f:main')}): their influence depends entirely on the other factors. The blocks are highly significant "
-        f"(f_{{0}} = {SC['block_F']:.1f}, {P(SC['block_P'])}), so blocking removed a large source of variation. "
-        f"The curvature test compares the center point with the average of the corners: {a3(SC['mean_center'])} "
-        f"against {a3(SC['mean_factorial'])}, f_{{0}} = {SC['curvature_F']:.1f}, {P(SC['curvature_P'])}. "
-        "H_{0} (no curvature) is rejected, so the response surface bends inside the region and a second-order model "
-        "is needed to locate the optimum. The reduced model with the significant terms and their parents "
-        f"({', '.join(SC['selected_terms'])}) shows no lack of fit (f_{{0}} = {SC['lof_F']:.2f}, {P(SC['lof_P'])}; "
-        f"{R.ref('t:anovared')}); its residuals with blocks are normal (AD {SC['resid_AD']:.2f}, "
-        f"{P(SC['resid_AD_p'])}) and show constant spread against the fitted values and the blocks "
-        f"({R.ref('f:resid')}). As a secondary response, the training time is driven almost entirely by D: keeping "
-        f"300 instead of 30 sensors multiplies it by about {[r for r in SC['time_effects'] if r['term'] == 'D'][0]['time factor']:.1f} "
-        f"({R.ref('t:time')}).")
+        f"**D, sensors kept:** {gD['effect']:+.4f} (t_{{0}} = {gD['T']:.1f}, {P(gD['P'])}), "
+        f"{gD['% contribution']:.0f}% of the total variation. Ranking the sensors and keeping 300 instead of 30 is by "
+        f"far the most important choice. **A, learning rate:** {gA['effect']:+.4f} ({P(gA['P'])}); a low learning rate "
+        f"ranks the runs better. **AC:** {gAC['effect']:+.4f} ({P(gAC['P'])}); the penalty of a high learning rate "
+        "depends on the tree size: with 8 leaves per tree it costs 0.019 AUC, with 64 leaves only 0.003 "
+        f"({R.ref('f:inter')}).")
+    rep.para(
+        "In the normal probability plot D lies far off the line, while A and AC sit at the two ends of the line formed "
+        "by the other effects: they are significant but small, and with 31 tests about 1.5 false positives are "
+        f"expected by chance. The fail-class weight E has no significant effect ({gE['effect']:+.4f}, {P(gE['P'])}), "
+        f"and neither have the number of trees and the tree size as main effects ({R.ref('f:main')}). The blocks are "
+        f"not significant (f_{{0}} = {SC['block_F']:.2f}, {P(SC['block_P'])}). The curvature test compares the center "
+        f"point with the average of the corners: {a4(SC['mean_center'])} against {a4(SC['mean_factorial'])}, "
+        f"f_{{0}} = {SC['curvature_F']:.3f}, {P(SC['curvature_P'])}, so H_{{0}} (no curvature) is not rejected. The "
+        f"reduced model with {and_list(SC['selected_terms'])} shows no lack of fit (f_{{0}} = {SC['lof_F']:.2f}, "
+        f"{P(SC['lof_P'])}; {R.ref('t:anovared')}). A first-order model with one interaction describes the region, "
+        "which points to the method of steepest ascent as the next step (Section 4.6).")
+    db = ad["D_by_block"]
+    rep.para(
+        "**Additivity.** The blocked analysis assumes that each effect is the same in every partition. For D this "
+        f"fails: its effect is {db[0]:.3f}, {db[1]:.3f} and {db[2]:.3f} in the three partitions (D-by-block "
+        f"interaction f_{{0}} = {ad['DxB_F']:.1f}, {P(ad['DxB_P'])}; {R.ref('f:resid')}c). Two consequences follow. "
+        "The D-by-partition variation makes up most of the pooled error, so the tests of the other effects are "
+        "conservative. And for a new partition, D must be judged against its own variation between partitions; with "
+        f"three partitions that test has only 2 degrees of freedom (t_{{0}} = {ad['D_vs_interaction_t']:.2f}, "
+        f"{P(ad['D_vs_interaction_P'])}). The one-factor study settles the question with ten partitions "
+        "(Section 4.3).")
+    te = {r["term"]: r for r in SC["time_effects"]}
+    sub = {r["term"]: r for r in SC["subset_D_high_E_low"]}
+    rep.para(
+        f"As a secondary response, the training time is driven by D: keeping 300 instead of 30 sensors multiplies it by "
+        f"{te['D']['time factor']:.1f}, while more trees ({te['B']['time factor']:.2f}) and larger trees "
+        f"({te['C']['time factor']:.2f}) cost much less ({R.ref('t:time')}). Under the conditions of the response "
+        f"surface study (D = +1, E = -1; 24 runs) only A is significant ({sub['A']['effect']:+.4f}, {P(sub['A']['P'])}; "
+        f"{R.ref('t:subset')}).")
     half = {r["term"]: r for r in SC["half"]}
     q = {r["term"]: r for r in SC["quarter"]}
     sig_half = [t for t, r in half.items() if r["P"] < 0.05]
-    important = [t for t in SC["significant_terms"] if len(t) <= 2]
-    found = [t for t in important if t in sig_half]
-    extra = [t for t in sig_half if t not in important]
-    extra_txt = (f"plus {' and '.join(extra)} with P-values just below 0.05 "
-                 f"({', '.join(P(half[t]['P']) for t in extra)}), which the full design does not confirm. These "
-                 "borderline results are the price of halving the runs and the error degrees of freedom "
-                 f"({SC['half_error_df']} instead of {SC['df_error']})") if extra else "and nothing else"
-    missed = [t for t in important if t not in sig_half]
+    sig_q = [t for t, r in q.items() if r["P"] < 0.05]
+    full_sig = [t for t in SC["significant_terms"] if len(t) <= 2]
+    missed = [t for t in full_sig if t not in sig_half]
+    bcde = eff("BCDE")["effect"]
     rep.para(
         "**Fractional factorials.** The same data were re-analyzed as if only a fraction had been run "
-        f"({R.ref('t:fractions')}, {R.ref('f:fractions')}). The half fraction 2^{{5-1}} with generator E = ABCD "
-        "(I = ABCDE, resolution V) uses 16 of the 32 treatments; main effects are aliased with four-factor "
-        "interactions and two-factor interactions with three-factor interactions, which are small here. It finds "
-        f"{'all ' + WORDS[len(important)] if not missed else WORDS[len(found)] + ' of the ' + WORDS[len(important)]} important main effects and two-factor "
-        f"interactions of the full design ({', '.join(found)}) {extra_txt}. The quarter fraction 2^{{5-2}} with D = AB and E = AC "
-        "(resolution III) uses 8 treatments, and its main effects are aliased with two-factor interactions. It still "
-        f"finds D, but E is no longer significant ({P(q['E']['P'])}) because its estimate is mixed with the AC "
-        f"interaction, and B appears with an effect of {q['B']['effect']:+.4f} although its own effect is zero: the "
-        "estimate mixes B with its aliases, chiefly the AD interaction. With active two-factor interactions, the "
-        "resolution V half fraction is the smallest regular fraction that keeps all main effects and two-factor "
-        "interactions free of each other, and it would have led to the same conclusions with half the runs.")
+        f"({R.ref('t:fractions')}, {R.ref('f:fractions')}). The half fraction 2^{{5-1}} with I = ABCDE (resolution V) "
+        "keeps 16 of the 32 treatments; main effects are aliased with four-factor interactions and two-factor "
+        "interactions with three-factor interactions. Each estimate equals the sum of the aliased full-design effects, "
+        f"for example A: {half['A']['effect']:+.5f} = {gA['effect']:+.5f} (A) {bcde:+.5f} (BCDE). It finds "
+        f"{and_list(sig_half)} ({P(half['D']['P'])}) but misses {and_list(missed)} "
+        f"({and_list([P(half[t]['P']) for t in missed])}): with half the runs the standard error of an effect grows by "
+        f"about √2 and the error has {SC['half_error_df']} instead of {SC['df_error']} degrees of freedom. The quarter "
+        "fraction 2^{5-2} with D = AB and E = AC (I = ABD = ACE = BCDE, resolution III) keeps 8 treatments and also finds "
+        f"only {' and '.join(sig_q)}. Its main effects are aliased with two-factor interactions, which shows in E: the "
+        f"estimate is {q['E']['effect']:+.4f} instead of {gE['effect']:+.4f}, because it contains the AC interaction "
+        f"({gAC['effect']:+.4f}). With small effects and a noisy response, fractionation costs detection power before "
+        "aliasing becomes the main problem: the half fraction would have found the dominant factor with half the runs, "
+        "but only the full design detected A and AC.")
 
 
 def rsm_section(rep, R):
