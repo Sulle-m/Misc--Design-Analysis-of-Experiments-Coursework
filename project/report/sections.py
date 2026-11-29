@@ -29,18 +29,28 @@ def a3(x):
     return f"{x:.3f}"
 
 
+def day(iso: str) -> str:
+    """'2008-10-02' -> 'October 2' (American style, as in the rest of the report)."""
+    return pd.Timestamp(iso).strftime("%B ") + str(pd.Timestamp(iso).day)
+
+
 def a4(x):
     return f"{x:.4f}"
 
 
 def seven(rep, title, steps):
-    """Seven-step procedure as a compact numbered list under a bold lead-in."""
-    rep.para(f"**{title}**", space_after=2)
+    """Seven-step procedure as a compact numbered list under a bold lead-in.
+
+    The title and steps 1 to 6 are kept with the next paragraph, so a procedure never starts at the foot of a page
+    and is never split before its conclusion.
+    """
+    from docx.shared import Cm
+    rep.para(f"**{title}**", space_after=2, keep_with_next=True)
     labels = ["Parameter of interest", "Null hypothesis", "Alternative hypothesis", "Test statistic",
               "Reject H_{0} if", "Computation", "Conclusion"]
     for i, (lab, txt) in enumerate(zip(labels, steps), 1):
-        p = rep.para(f"{i}. *{lab}:* {txt}", space_after=1, size=9.5)
-        p.paragraph_format.left_indent = __import__("docx").shared.Cm(0.6)
+        p = rep.para(f"{i}. *{lab}:* {txt}", space_after=1, size=9.5, keep_with_next=i < 7, keep_together=True)
+        p.paragraph_format.left_indent = Cm(0.6)
     rep.para("", space_after=2)
 
 
@@ -50,23 +60,25 @@ def introduction(rep, R):
     rep.para(
         "Semiconductor manufacturing is monitored by hundreds of sensors, yet only a small share of production runs fails "
         "the final functional test. Recognizing those runs from sensor data alone saves test capacity and scrap. The SECOM "
-        f"data set records {num(D['sensors'], 0)} anonymized sensor signals for {num(D['runs'], 0)} production runs of one "
-        f"semiconductor process in 2008; {D['fails']} runs ({pct(D['fail_rate'])}) failed the in-house line test "
-        f"({R.ref('t:data')}).")
+        f"data set (McCann and Johnston, 2008) records {num(D['sensors'], 0)} anonymized sensor signals for "
+        f"{num(D['runs'], 0)} production runs of one semiconductor process between July and October 2008; {D['fails']} "
+        f"runs ({pct(D['fail_rate'])}) failed the in-house line test ({R.ref('t:data')}).")
     rep.para(
         "A gradient-boosted tree classifier can rank the runs by their risk of failing. How well it ranks them depends on "
         "settings that have to be fixed before training, such as the learning rate or the number of trees. These "
         "hyperparameters are usually tuned by trial and error. In this project the classifier is treated as an "
-        "experimental system instead: five hyperparameters are the factors, the ranking quality of the classifier "
-        "(ROC-AUC) is the response, and the design-of-experiments toolkit of the course is used to find out which "
+        "experimental system instead. Five hyperparameters are the factors, and the response is the area under the "
+        "receiver operating characteristic curve (ROC-AUC, or AUC for short), which measures how well the classifier "
+        "ranks failed runs above passed runs. The design-of-experiments toolkit of the course is used to find out which "
         "settings matter, how they interact and where the optimum lies.")
     rep.para(
-        "The overall objective is to maximize the cross-validated ROC-AUC of the classifier on the older 80% of the "
-        "production runs, and to check that the optimized setting also holds on the newest 20%, which were set aside "
-        "before any experiment was run. Along the way the report covers every analysis required for the project: "
-        "probability plots of a large data set, the response as a function of one factor with error bars and box plots, "
-        "decision making for two and multiple samples, regression with confidence and prediction intervals, a full and "
-        "fractional factorial design in five factors, and the response surface method.")
+        "The overall objective is to maximize the cross-validated AUC of the classifier on the older 80% of the "
+        "production runs, and to check whether the optimized setting also holds on the newest 20%, which were set aside "
+        "before any experiment was run and used only in the final check. Along the way the report covers every analysis "
+        "required for the project: probability plots of a large data set, the response as a function of one factor with "
+        "error bars and box plots, decision making for two and multiple samples, regression with confidence and "
+        "prediction intervals, a full and fractional factorial design in five factors, and the response surface method "
+        "(RSM).")
 
 
 # ================================================================== 2 Experimental set-up
@@ -74,38 +86,48 @@ def setup(rep, R):
     rep.h1("Experimental set-up")
     rep.h2("Data and preprocessing")
     rep.para(
-        f"The runs were sorted by time stamp. The oldest {num(D['dev_runs'], 0)} runs ({D['dev_from']} to {D['dev_to']}, "
-        f"{D['dev_fails']} fails) form the development set on which every designed experiment was carried out. The newest "
-        f"{D['holdout_runs']} runs ({D['holdout_from']} to {D['holdout_to']}, {D['holdout_fails']} fails) were held out "
-        f"and used once, at the very end ({R.ref('t:split')}). Of the {D['sensors']} sensors, {D['sensors_constant']} are "
-        f"constant and {D['sensors_missing_over_50pct']} are missing in more than half of the runs, which leaves "
-        f"{D['sensors_usable']} usable sensors ({R.ref('f:data')}).")
+        f"In the CSV version of the data used here, the day and the month of every time stamp with a day of 12 or less "
+        f"were swapped, which affected {D['time_stamps_repaired']} of the {num(D['runs'], 0)} stamps and spread the runs "
+        f"over the whole year. Swapping them back puts every run between {day(D['first_run'])} and {day(D['last_run'])}, "
+        "2008, and makes the file order strictly chronological, which confirms the repair. The oldest "
+        f"{num(D['dev_runs'], 0)} production runs ({day(D['dev_from'])} to {day(D['dev_to'])}, {D['dev_fails']} fails) "
+        "form the development set on which every designed experiment was carried out. The newest "
+        f"{D['holdout_runs']} ({day(D['holdout_from'])} to {day(D['holdout_to'])}, {D['holdout_fails']} fails) were held "
+        f"out ({R.ref('t:split')}). Of the {D['sensors']} sensors, "
+        f"{D['sensors_constant']} are constant and {D['sensors_missing_over_50pct']} are missing in more than half of the "
+        f"runs, which leaves {D['sensors_usable']} usable sensors on the full data and {RSM.get('n_usable_dev', '')} on "
+        f"the development runs ({R.ref('f:data')}).")
     rep.para(
         "Every model fit applies the same preprocessing, learned on its training runs only so that no information from "
         "the test runs leaks into the model: sensors missing in more than half of the training runs are dropped, the "
         "remaining missing values are replaced by the sensor median, constant sensors are removed, and the k sensors "
         "with the largest one-way ANOVA F statistic between passes and fails are kept. The classifier is the "
-        "histogram-based gradient boosting classifier of scikit-learn.")
+        "histogram-based gradient boosting classifier of scikit-learn (Pedregosa et al., 2011).")
     rep.h2("Response variable")
     rep.para(
-        "The response is the ROC-AUC, the probability that a randomly chosen failed run receives a higher risk score than "
-        "a randomly chosen passed run: 0.5 means guessing and 1 a perfect ranking. A ranking measure suits the problem "
-        "because an engineer would inspect the riskiest runs first. One run of the experiment evaluates one setting on "
-        "one partition of the development set, that is, a random stratified split into five folds of about 251 runs "
-        "with about 18 fails each. Five models are fitted, each on four folds, and the response is the mean AUC on the "
-        "five left-out folds (five-fold cross-validation). A partition is identified by its random seed; different "
-        "partitions are the repetitions of the experiment. Because every setting can be evaluated on exactly the same "
-        "partitions, the partitions were used as blocks.")
+        "The response is the ROC-AUC: the probability that a randomly chosen failed run receives a higher risk score than "
+        "a randomly chosen passed run. A value of 0.5 means guessing and 1 a perfect ranking. A ranking measure suits the "
+        "problem because an engineer would inspect the riskiest runs first, and it needs no decision threshold. To keep "
+        "the two meanings of the word apart, a row of the data is called a production run, while a run of the "
+        "experiment evaluates one setting on one partition of the development set. A partition is a random stratified "
+        f"split into five folds of about {D['dev_runs'] / 5:.0f} production runs with about {D['dev_fails'] / 5:.0f} "
+        "fails each. Five models are fitted, each on four folds, and the response is the mean AUC on the five left-out "
+        "folds (five-fold cross-validation). A partition is identified by its random seed, and different partitions are "
+        "the repetitions of the experiment. Because every setting can be evaluated on exactly the same partitions, the "
+        "partitions were used as blocks. The training time of a run, the sum of its five fit times, was recorded as a "
+        "secondary response.")
     rep.h2("Factors, levels and fixed variables")
     rep.para(
-        f"Five factors were studied at the levels of the proposal ({R.ref('t:factors')}): A, the learning rate (0.02 and "
-        "0.2); B, the number of trees (100 and 600); C, the maximum number of leaves per tree (8 and 64); D, the number "
-        "of sensors kept (30 and 300); and E, the weight given to the fail class in training (1 and 14, the latter "
-        "close to the pass-to-fail ratio). The factors act multiplicatively, so they were coded -1 and +1 on a log10 "
-        "scale; the center point is the geometric mean of the two levels (0.063, 245 trees, 23 leaves, 95 sensors, "
-        "weight 3.74). Integer factors were rounded. Held fixed were the minimum of 20 runs per leaf, 255 histogram "
-        "bins, no early stopping and the random seed of the classifier, so that differences between runs are caused "
-        "only by the factors and the partitions.")
+        f"Five factors were studied at the levels of the proposal ({R.ref('t:factors')}). A is the learning rate, the "
+        "weight with which each new tree corrects the current model (0.02 and 0.2). B is the number of trees (100 and "
+        "600). C is the maximum number of leaves per tree, which sets the size of each tree (8 and 64). D is the number "
+        "of sensors kept (30 and 300). E is the fail-class weight, the weight of a failed production run in the training "
+        "loss relative to a passed one (1 and 14, the latter close to the pass-to-fail ratio). The factors act "
+        "multiplicatively, so they were coded -1 and +1 on a log10 scale, and the center point is the geometric mean of "
+        "the two levels (learning rate 0.063, 245 trees, 23 leaves, 95 sensors, fail-class weight 3.74). Integer factors "
+        "were rounded. Held fixed were the minimum of 20 production runs per leaf, 255 histogram bins, no early stopping "
+        "and the random seed of the classifier, so that differences between runs are caused only by the factors and the "
+        "partitions.")
     rep.h2("Experimental plan")
     total_fits = (5 * (100 + SC["n_runs"] + 60 + 3 * len(RSM.get("path", [])) + RSM.get("n_runs", 0) + 80) + 4
                   + 4 * VAL.get("refit_test", {}).get("n", 0))
@@ -113,13 +135,15 @@ def setup(rep, R):
         f"The study was carried out as a sequence of seven experiments, each designed from the results of the previous "
         f"one ({R.ref('t:plan')}): a noise study of the response at the center setting; the 2^{{5}} full factorial with "
         "a center point in three blocks, as proposed; a one-factor study of the most influential factor; the path of "
-        "steepest ascent; a central composite design around the best point of the path; confirmation runs on 20 fresh "
-        f"partitions; and the single check on the holdout runs. In total {num(total_fits, 0)} models were fitted. "
-        "In a computer experiment every run is deterministic for a given setting and partition, so the order of the "
-        "runs cannot affect the result and randomization of the run order is not needed; the random choice of the "
-        "partitions takes over its role. The analysis was done in Python (scikit-learn, statsmodels, SciPy) with "
-        "the textbook methods; all code, data and notebooks are in the project repository. AI assistance (Claude) was "
-        "used for coding and for checking the analysis, as declared in the proposal.")
+        "steepest ascent; a central composite design (CCD) around the best point of the path; confirmation runs on 20 "
+        f"fresh partitions; and the single check on the holdout runs. In total {num(total_fits, 0)} models were fitted. "
+        "For a given setting and partition the AUC is deterministic, so the order of the runs cannot affect it, and the "
+        "random choice of the partitions takes over the role of randomization. The training time does depend on the "
+        "state of the computer, so the fits of each experiment were executed in a random order. The analysis was done in "
+        "Python with scikit-learn, statsmodels and SciPy (Pedregosa et al., 2011; Seabold and Perktold, 2010; Virtanen "
+        "et al., 2020), following the methods of the textbook (Montgomery et al., 2011). All code, data and notebooks are "
+        "in the project repository. AI assistance (Claude) was used for coding and for checking the analysis, as stated "
+        "in the proposal.")
 
 
 # ================================================================== 3 Results
@@ -185,35 +209,39 @@ def probability_plots(rep, R):
     c = D["best_fit_counts"]
     fits = {(r["Sensor"], r["Distribution"]): r for r in D["pick_fits"]}
     p = D["picks"]
+    fn, fl, fw = (fits[(p["normal"], "normal")], fits[(p["lognormal"], "lognormal")], fits[(p["weibull"], "weibull")])
     rep.para(
         f"The sensor readings are the large data set: {D['eligible_sensors']} sensors have at least 99% of their "
         f"{num(D['runs'], 0)} readings present, only positive values (required for the lognormal and Weibull scales) and "
         "at least 300 distinct values. For each of them a normal, a lognormal and a two-parameter Weibull distribution "
-        "were fitted, and each fit was judged by the straightness of its probability plot (textbook Chapter 3), "
-        "measured by the probability plot correlation coefficient (PPCC), and by the Anderson-Darling statistic (AD). "
-        f"The lognormal distribution fits best for {c['lognormal']} sensors, the normal for {c['normal']} and the "
-        f"Weibull for {c['weibull']} ({R.ref('f:sensors')}, {R.ref('t:sensorfits')}). Sensor {p['normal']} is "
-        f"symmetric and normal (AD {fits[(p['normal'], 'normal')]['AD']:.2f}, P = "
-        f"{pval(fits[(p['normal'], 'normal')]['AD P-value'])}); sensor {p['lognormal']} is right-skewed and becomes "
-        f"straight only on the log scale (lognormal AD {fits[(p['lognormal'], 'lognormal')]['AD']:.2f} against "
-        f"{fits[(p['lognormal'], 'normal')]['AD']:.1f} for the normal); sensor {p['weibull']} is slightly left-skewed and "
-        f"is described best by the Weibull distribution (AD {fits[(p['weibull'], 'weibull')]['AD']:.2f} against "
-        f"{fits[(p['weibull'], 'normal')]['AD']:.2f} for the normal and {fits[(p['weibull'], 'lognormal')]['AD']:.1f} for "
-        "the lognormal).")
+        "were fitted, and each fit was judged by the straightness of its probability plot (Montgomery et al., 2011, "
+        "Chapter 3), measured by the probability plot correlation coefficient (PPCC), and by the Anderson-Darling "
+        f"statistic A^{{2}}. By A^{{2}}, the lognormal distribution fits best for {c['lognormal']} sensors, the normal "
+        f"for {c['normal']} and the Weibull for {c['weibull']}; the PPCC picks the same distribution for "
+        f"{100 * D['ad_ppcc_agreement']:.0f}% of the sensors ({R.ref('t:bestcounts')}). Three typical sensors are shown "
+        f"in {R.ref('f:sensors')} and {R.ref('t:sensorfits')}. Sensor {p['normal']} is symmetric and normal "
+        f"(A^{{2}} = {fn['AD']:.2f}, {P(fn['AD P-value'])}). Sensor {p['lognormal']} is right-skewed and becomes "
+        f"straight only on the log scale (A^{{2}} = {fl['AD']:.2f} for the lognormal against "
+        f"{fits[(p['lognormal'], 'normal')]['AD']:.1f} for the normal). Sensor {p['weibull']} is slightly left-skewed "
+        f"and is described best by the Weibull distribution (A^{{2}} = {fw['AD']:.2f}, against "
+        f"{fits[(p['weibull'], 'normal')]['AD']:.2f} for the normal and {fits[(p['weibull'], 'lognormal')]['AD']:.1f} "
+        "for the lognormal).")
     nf = {r["Distribution"]: r for r in N["fits"] if r["Data"] == "fold AUC"}
     rf = [r for r in N["fits"] if r["Data"] == "run AUC"][0]
     rep.para(
         "With about 1,500 values every formal test detects even small departures, so the plots were read "
         "comparatively. The practical conclusions are that most sensors are strongly skewed, which favors a tree-based "
         "classifier that is insensitive to monotone transformations, and that the normality needed by the later tests "
-        "has to be checked on the response itself. The 500 single-fold AUC values of the noise study "
-        f"({R.ref('f:noise')}) are slightly left-skewed (skewness {N['fold_skew']:.2f}) but fit the normal distribution "
-        f"best (AD {nf['normal']['AD']:.2f}, {P(nf['normal']['AD P-value'])}), clearly better than the lognormal "
-        f"and Weibull. The run response, the mean of five folds, is accepted as normal (AD {rf['AD']:.2f}, "
-        f"{P(rf['AD P-value'])}), so normal-theory methods apply. Averaging the five folds reduced the standard "
-        f"deviation by a factor {N['sd_reduction']:.2f}, more than the factor 2.24 expected for independent folds, because "
-        "the five test folds of a partition are complementary. With the run-to-run standard deviation of the noise "
-        f"study, the 2^{{5}} design in three blocks detects an effect of {a3(N['mde_3_blocks'])} AUC with probability 0.90.")
+        "has to be checked on the response itself. The 500 single-fold AUC values of the noise study are nearly "
+        f"symmetric (skewness {N['fold_skew']:.2f}) and fit the normal distribution best (A^{{2}} = "
+        f"{nf['normal']['AD']:.2f}, {P(nf['normal']['AD P-value'])}), ahead of the lognormal (A^{{2}} = "
+        f"{nf['lognormal']['AD']:.2f}) and the Weibull (A^{{2}} = {nf['weibull']['AD']:.2f}). The run response, the mean "
+        f"of five folds, is also accepted as normal (A^{{2}} = {rf['AD']:.2f}, {P(rf['AD P-value'])}), so normal-theory "
+        f"methods apply ({R.ref('f:noise')}, {R.ref('t:noisefits')}). Averaging the five folds reduced the standard "
+        f"deviation by a factor of {N['sd_reduction']:.2f}, more than the factor of 2.24 expected for independent "
+        "folds, because the five test folds of a partition are complementary. With the run-to-run standard deviation "
+        f"of the noise study, the 2^{{5}} design in three blocks detects an effect of {a3(N['mde_3_blocks'])} AUC with "
+        "probability 0.90.")
 
 
 def one_factor(rep, R):
@@ -580,12 +608,13 @@ def conclusion(rep, R):
 def references(rep):
     rep.h1("References", numbered=False)
     for r in [
-        "Montgomery, D. C., Runger, G. C. and Hubele, N. F. (2011). Engineering Statistics, 5th edition, SI version. Wiley.",
         "McCann, M. and Johnston, A. (2008). SECOM [Data set]. UCI Machine Learning Repository. https://doi.org/10.24432/C54305",
-        "Pedregosa, F. et al. (2011). Scikit-learn: machine learning in Python. Journal of Machine Learning Research 12, 2825-2830.",
-        "Seabold, S. and Perktold, J. (2010). Statsmodels: econometric and statistical modeling with Python. Proceedings of the 9th Python in Science Conference.",
+        "Montgomery, D. C., Runger, G. C. and Hubele, N. F. (2011). *Engineering Statistics*, 5th edition, SI version. Wiley.",
+        "Pedregosa, F. et al. (2011). Scikit-learn: machine learning in Python. *Journal of Machine Learning Research* 12, 2825-2830.",
+        "Seabold, S. and Perktold, J. (2010). Statsmodels: econometric and statistical modeling with Python. *Proceedings of the 9th Python in Science Conference*, 92-96.",
+        "Virtanen, P. et al. (2020). SciPy 1.0: fundamental algorithms for scientific computing in Python. *Nature Methods* 17, 261-272.",
     ]:
-        rep.para(r, space_after=3, size=9)
+        rep.para(r, space_after=3, size=9, align="left")
 
 
 def write_body(rep, R):
