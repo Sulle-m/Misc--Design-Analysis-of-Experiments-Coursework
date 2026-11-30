@@ -5,7 +5,7 @@ original UCI time stamps are day/month/year, and for every run whose day of the
 month is 1 to 12 the export swapped day and month (19/07/2008 is correct as
 2008-07-19, but 01/08/2008 became 2008-01-08). load_secom() repairs these stamps.
 After the repair the stamps run from 2008-07-19 to 2008-10-17 and the rows of the
-file are in strict time order, which is checked.
+file are in time order (non-decreasing: some runs share a time stamp), which is checked.
 """
 from __future__ import annotations
 
@@ -57,6 +57,7 @@ def load_secom(path=RAW_CSV) -> SecomData:
     if not time.is_monotonic_increasing:
         raise ValueError("repaired time stamps are not in file order; check the raw file")
     frame["Time"] = time
+    frame = frame.copy()  # consolidate the 592 column blocks that read_csv returns
     sensors = [c for c in frame.columns if c not in ("Time", "Pass/Fail")]
     X = frame[sensors].to_numpy(dtype=float)
     y = (frame["Pass/Fail"].to_numpy() == 1).astype(int)

@@ -61,7 +61,7 @@ def savefig(fig, name: str, show: bool = True) -> str:
 
 PERCENTS = {"normal": np.array([0.1, 1, 5, 20, 50, 80, 95, 99, 99.9]),
             "lognormal": np.array([0.1, 1, 5, 20, 50, 80, 95, 99, 99.9]),
-            "weibull": np.array([0.1, 1, 5, 10, 30, 60, 90, 99.9])}
+            "weibull": np.array([0.1, 1, 10, 30, 60, 90, 99.9])}   # 5 and 10 are too close on this scale
 
 
 def nice_log_ticks(lo: float, hi: float, max_ticks: int = 5) -> list[float]:
@@ -111,7 +111,8 @@ def probability_axes(ax, d: dict, dist: str, title: str, xlabel: str, color: str
     # A² for the Anderson-Darling statistic: "AD" would clash with the A x D interaction
     txt = f"PPCC {d['ppcc']:.4f}\nA² {d['AD']:.2f}"
     if "AD_p" in d:
-        p_text = "P < 0.005" if d["AD_p"] < 0.005 else f"P = {d['AD_p']:.3f}"
+        p = d["AD_p"]   # same format as the report tables
+        p_text = "P < 0.0001" if p < 0.0001 else f"P = {p:.4f}" if p < 0.001 else f"P = {p:.3f}"
         txt += f"\n{p_text}"
     ax.text(0.03, 0.97, txt, transform=ax.transAxes, va="top", ha="left", fontsize=7, color=INK,
             bbox=dict(boxstyle="round,pad=0.25", fc="white", ec=GRID, lw=0.5))

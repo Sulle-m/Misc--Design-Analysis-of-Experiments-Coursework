@@ -8,6 +8,7 @@
    "490"
   ],
   "ad_ppcc_agreement": 0.7920353982300885,
+  "best_fit_AD_median": 9.198826967231412,
   "best_fit_counts": {
    "lognormal": 159,
    "normal": 34,
@@ -142,6 +143,7 @@
   "runs_sharing_timestamp": 65,
   "runs_test": {
    "P": 0.029476258843535143,
+   "P_exact_one_sided": 0.030489446857147405,
    "expected": 162.92822966507177,
    "runs": 153,
    "z": -2.177057750442407
@@ -151,15 +153,51 @@
   "sensors_constant": 116,
   "sensors_missing_over_50pct": 28,
   "sensors_usable": 446,
+  "skew_by_best": {
+   "lognormal": {
+    "abs_over_1": 128.0,
+    "below_minus_6": 0.0,
+    "max": 39.52489798665881,
+    "median": 8.139107044008504,
+    "min": -0.20392483391248858,
+    "right_skewed": 156.0,
+    "sensors": 159.0
+   },
+   "normal": {
+    "abs_over_1": 4.0,
+    "below_minus_6": 0.0,
+    "max": 1.9279371742236022,
+    "median": -0.02062458381382664,
+    "min": -2.8940774878338003,
+    "right_skewed": 15.0,
+    "sensors": 34.0
+   },
+   "weibull": {
+    "abs_over_1": 6.0,
+    "below_minus_6": 4.0,
+    "max": 1.736061591876481,
+    "median": 0.18206304730439238,
+    "min": -10.205307000182943,
+    "right_skewed": 19.0,
+    "sensors": 33.0
+   }
+  },
   "time_stamps_repaired": 604,
   "weekly_chi2": {
    "P": 7.808866016520598e-07,
+   "P_monte_carlo": 4.999750012499375e-05,
+   "cells": 22,
    "chi2": 47.453232800458366,
    "df": 10,
+   "draws": 20000,
+   "expected_below_5": 3,
+   "expected_min": 1.4214343271555197,
    "weeks": 11
   },
   "weekly_rate_max": 0.20833333333333334,
+  "weekly_rate_max_week": "2008-07-28",
   "weekly_rate_min": 0.015037593984962405,
+  "weekly_rate_min_week": "2008-09-01",
   "weibull_best_skew": {
    "left": 14,
    "right": 19
@@ -452,12 +490,25 @@
    "p": 2
   },
   "lsd": 0.013892172961285853,
+  "lsd_closest_diff": 0.013933134385040624,
+  "lsd_closest_pair": "48.0 - 30.0",
   "lsd_df": 45,
+  "lsd_not_significant": [
+   "119.0 - 75.0",
+   "189.0 - 119.0",
+   "300.0 - 189.0"
+  ],
   "lsd_pairs_significant": 12,
   "lsd_pairs_total": 15,
   "paired_diff_max": 0.09805367288326139,
   "paired_diff_min": 0.019627479031669837,
   "paired_diff_positive": 10,
+  "pred_top": {
+   "level": 300.0,
+   "linear": 0.7469060725056687,
+   "observed": 0.7416854933896085,
+   "quadratic": 0.7414470690884473
+  },
   "quad_resid_AD_p": 0.8244634807736386,
   "quadratic": {
    "F": 40.88674300966049,
@@ -544,6 +595,18 @@
     "Source": "Total"
    }
   ],
+  "rcbd_checks": {
+   "adjacent_r_max": 0.7720557977566489,
+   "adjacent_r_min": 0.3945554987546636,
+   "extremes_r": -0.026655365596028234,
+   "gg_P": 1.0913679933703278e-06,
+   "gg_epsilon": 0.5073723552121282,
+   "levene_P": 0.8156089015035553,
+   "lower_bound_P": 0.0010050870068457085,
+   "resid_AD_p": 0.5324881986505069,
+   "tukey_F": 0.0626430102531486,
+   "tukey_P": 0.8035312785474368
+  },
   "seeds": [
    2001,
    2010
@@ -599,7 +662,6 @@
    }
   ],
   "two_sample": {
-   "AD_p_without_outlier": 0.38764738402806487,
    "F0": 0.7397093374104543,
    "F_P": 0.6606053476072773,
    "F_crit": [
@@ -624,10 +686,6 @@
    "mean_diff": 0.05968994706939671,
    "mean_high": 0.7416854933896084,
    "mean_low": 0.6819955463202118,
-   "outlier_level": 300.0,
-   "outlier_seed": 2002,
-   "outlier_value": 0.7094547910503477,
-   "outlier_z": -1.7901979519207734,
    "pitman_P": 0.6798344123285225,
    "pitman_df": 8,
    "pitman_r": -0.14966931746520493,
@@ -900,11 +958,34 @@
    -0.0020597206913299986,
    -4.2605366160448976e-05
   ],
+  "factor_by_block": {
+   "A": {
+    "F": 2.0602000171467543,
+    "P": 0.13697857042836495
+   },
+   "B": {
+    "F": 0.5995943532888848,
+    "P": 0.5525205372652713
+   },
+   "C": {
+    "F": 1.7394623421940885,
+    "P": 0.18496847785643936
+   },
+   "D": {
+    "F": 12.883681870161142,
+    "P": 2.494737590399498e-05
+   }
+  },
   "halves": {
    "A": 1.0,
    "B": 1.0,
    "C": 1.0,
    "D": 0.4
+  },
+  "leaves_top_C": {
+   "limit": 61,
+   "max": 44,
+   "mean": 39.71333333333333
   },
   "levels": [
    {
@@ -941,6 +1022,44 @@
   "n_runs": 75,
   "n_usable_dev": 444,
   "nature": "maximum",
+  "optimum_by_partition": [
+   {
+    "Learning rate": 0.01599668510014057,
+    "Leaves per tree": 8.0,
+    "Linear A": -0.003804046960236275,
+    "Linear B": -0.0017358406380538296,
+    "Linear C": -0.0054468089034275516,
+    "Linear D": 0.0018381798508871256,
+    "Partition": 1,
+    "Predicted AUC": 0.7556019304896258,
+    "Sensors kept": 263.0,
+    "Trees": 100.0
+   },
+   {
+    "Learning rate": 0.01599668510014057,
+    "Leaves per tree": 16.0,
+    "Linear A": -0.004030177420735183,
+    "Linear B": 0.0014050932968714728,
+    "Linear C": 0.0007141687483352498,
+    "Linear D": -0.0003279362195460156,
+    "Partition": 2,
+    "Predicted AUC": 0.7513319435724721,
+    "Sensors kept": 357.0,
+    "Trees": 429.0
+   },
+   {
+    "Learning rate": 0.01599668510014057,
+    "Leaves per tree": 30.0,
+    "Linear A": -0.010476181228516391,
+    "Linear B": -0.0025680585135268393,
+    "Linear C": 0.0005111686042427879,
+    "Linear D": 0.014700415950100422,
+    "Partition": 3,
+    "Predicted AUC": 0.787734897714654,
+    "Sensors kept": 357.0,
+    "Trees": 477.0
+   }
+  ],
   "optimum_coded": [
    -1.0,
    1.0,
@@ -1060,6 +1179,11 @@
   "resid_AD": 0.5365240664014692,
   "resid_AD_p": 0.16406174214961528,
   "se_quadratic_coef": 0.004124760138518118,
+  "ss_share": {
+   "blocks": 0.42630117962042124,
+   "factors": 0.2742322306098265,
+   "residual": 0.29946658976975227
+  },
   "stationary_inside": false,
   "stationary_point": [
    -19.216523128283303,
@@ -1107,6 +1231,10 @@
   }
  },
  "screening": {
+  "A_at_C": {
+   "high": -0.0030784658971985766,
+   "low": -0.018825329368752745
+  },
   "additivity": {
    "D_by_block": [
     0.04059070461572986,
@@ -1117,7 +1245,8 @@
    "D_vs_interaction_t": 2.3833837022641404,
    "DxB_F": 82.93766303185355,
    "DxB_P": 2.9890004379327508e-18,
-   "DxB_df": 2
+   "DxB_df": 2,
+   "DxB_share_of_error_SS": 0.727921398639418
   },
   "anova_grouped": [
    {
@@ -1260,6 +1389,13 @@
   ],
   "curvature_F": 0.006445717545455807,
   "curvature_P": 0.9362609366075539,
+  "curvature_ci": [
+   -0.020272147261230698,
+   0.02196977552569854
+  ],
+  "curvature_detectable_90": 0.03481147825503814,
+  "curvature_diff": 0.0008488141322339215,
+  "curvature_se": 0.010572482291493188,
   "df_error": 64,
   "effects": [
    {
@@ -1542,6 +1678,55 @@
     "term": "ABCDE"
    }
   ],
+  "error_adjusted": {
+   "MS": 9.132588655097383e-05,
+   "bonferroni": [
+    "A",
+    "AC",
+    "ABD"
+   ],
+   "df": 62,
+   "extra": [
+    "AD",
+    "AE",
+    "BC",
+    "ABC",
+    "ABD"
+   ],
+   "extra_P": {
+    "ABC": 0.002213627307347559,
+    "ABD": 0.0007792216607288861,
+    "AD": 0.007218589536699437,
+    "AE": 0.008160401912065105,
+    "BC": 0.002726792347746656
+   },
+   "extra_effects": {
+    "ABC": -0.0062283681492846426,
+    "ABD": -0.006894415170418694,
+    "AD": 0.005419906948876896,
+    "AE": 0.005331882578789897,
+    "BC": 0.0060904673486723475
+   },
+   "lof_F": 2.817791808354751,
+   "lof_P": 0.00039396112161423763,
+   "lof_df": [
+    27,
+    62
+   ],
+   "max_other_txb_F": 5.4302956989956455,
+   "max_other_txb_P": 0.18294325122265143,
+   "max_other_txb_term": "CE",
+   "se_effect": 0.0019507037891379724,
+   "significant": [
+    "A",
+    "AC",
+    "AD",
+    "AE",
+    "BC",
+    "ABC",
+    "ABD"
+   ]
+  },
   "half": [
    {
     "P": 0.14257441621874928,
@@ -1650,6 +1835,89 @@
    }
   ],
   "half_error_df": 30,
+  "leaves_reached": [
+   {
+    "Fail weight": 1.0,
+    "Leaf limit": 8,
+    "Learning rate": 0.02,
+    "Mean leaves per tree": 8.0,
+    "Most leaves": 8,
+    "Sensors kept": 300
+   },
+   {
+    "Fail weight": 1.0,
+    "Leaf limit": 23,
+    "Learning rate": 0.02,
+    "Mean leaves per tree": 22.981666666666666,
+    "Most leaves": 23,
+    "Sensors kept": 300
+   },
+   {
+    "Fail weight": 1.0,
+    "Leaf limit": 64,
+    "Learning rate": 0.02,
+    "Mean leaves per tree": 38.653333333333336,
+    "Most leaves": 44,
+    "Sensors kept": 300
+   },
+   {
+    "Fail weight": 1.0,
+    "Leaf limit": 8,
+    "Learning rate": 0.2,
+    "Mean leaves per tree": 3.8233333333333333,
+    "Most leaves": 8,
+    "Sensors kept": 300
+   },
+   {
+    "Fail weight": 1.0,
+    "Leaf limit": 23,
+    "Learning rate": 0.2,
+    "Mean leaves per tree": 4.633333333333334,
+    "Most leaves": 23,
+    "Sensors kept": 300
+   },
+   {
+    "Fail weight": 1.0,
+    "Leaf limit": 64,
+    "Learning rate": 0.2,
+    "Mean leaves per tree": 6.3133333333333335,
+    "Most leaves": 43,
+    "Sensors kept": 300
+   },
+   {
+    "Fail weight": 14.0,
+    "Leaf limit": 8,
+    "Learning rate": 0.2,
+    "Mean leaves per tree": 6.355,
+    "Most leaves": 8,
+    "Sensors kept": 30
+   },
+   {
+    "Fail weight": 14.0,
+    "Leaf limit": 23,
+    "Learning rate": 0.2,
+    "Mean leaves per tree": 6.911666666666667,
+    "Most leaves": 23,
+    "Sensors kept": 30
+   },
+   {
+    "Fail weight": 14.0,
+    "Leaf limit": 64,
+    "Learning rate": 0.2,
+    "Mean leaves per tree": 9.04,
+    "Most leaves": 42,
+    "Sensors kept": 30
+   }
+  ],
+  "lenth": {
+   "ME": 0.008779370755670644,
+   "PSE": 0.0039574621253805585,
+   "SME": 0.016692440817384576,
+   "active": [
+    "A",
+    "D"
+   ]
+  },
   "lof_F": 0.7913918494373778,
   "lof_P": 0.7455924381151364,
   "lof_df": 27,
@@ -1819,6 +2087,11 @@
   ],
   "subset_error_df": 14,
   "t_crit": 1.997729654317693,
+  "time_B_factor": {
+   "average": 1.383340008635266,
+   "high_A": 1.1595472470828092,
+   "low_A": 1.6503248007404012
+  },
   "time_effects": [
    {
     "P": 2.200527141322411e-109,
@@ -1869,6 +2142,11 @@
     "time factor": 1.0906837532866265
    }
   ],
+  "top8": {
+   "A_low": 6,
+   "D_high": 8
+  },
+  "train_fold_runs": 1003,
   "worst_observed": {
    "Mean": 0.682316402589061,
    "SD": 0.00657617855595896,
@@ -1880,6 +2158,10 @@
    "resamples": 2000,
    "seed": 2026,
    "stratified": true
+  },
+  "bootstrap_two_way": {
+   "resamples": 2000,
+   "seed": 2027
   },
   "chance_top10": 1.7380191693290734,
   "configs": [
@@ -1957,6 +2239,10 @@
     "max": 0.7715967866182458,
     "min": 0.7082848369897096
    }
+  ],
+  "fails_caught_top10": [
+   1,
+   2
   ],
   "gap": [
    {
@@ -2116,6 +2402,59 @@
     "t0": 3.3947558671158045
    }
   ],
+  "refit_compare": {
+   "center_vs_corner": {
+    "P_refit": 9.348548280948857e-06,
+    "P_two_way": 0.122,
+    "ci_holdout_only": [
+     -0.011240063593004612,
+     0.15671676271860083
+    ],
+    "ci_two_way": [
+     -0.01929998012718614,
+     0.1643153815580287
+    ],
+    "mean_diff": 0.06950516693163752,
+    "se_two_way": 0.04651994573390608,
+    "share_positive_two_way": 0.939,
+    "t0": 5.981022803660873,
+    "wins": 19
+   },
+   "center_vs_optimum": {
+    "P_refit": 0.11050572768002893,
+    "P_two_way": 0.429,
+    "ci_holdout_only": [
+     -0.023020667726550068,
+     0.06567145270270273
+    ],
+    "ci_two_way": [
+     -0.03333987480127195,
+     0.07645170906200328
+    ],
+    "mean_diff": 0.02231717011128779,
+    "se_two_way": 0.02897408796574057,
+    "share_positive_two_way": 0.7855,
+    "t0": 1.6740400923926753,
+    "wins": 12
+   },
+   "optimum_vs_default": {
+    "P_refit": 0.0021336920903368356,
+    "P_two_way": 0.042,
+    "ci_holdout_only": [
+     0.012651281796502567,
+     0.06628676470588216
+    ],
+    "ci_two_way": [
+     0.0013563195548488174,
+     0.07864119634340236
+    ],
+    "mean_diff": 0.03917925278219393,
+    "se_two_way": 0.019761904203642683,
+    "share_positive_two_way": 0.979,
+    "t0": 3.550936550608196,
+    "wins": 17
+   }
+  },
   "refit_summary": [
    {
     "Configuration": "Default",
@@ -2160,6 +2499,25 @@
    "t0": 3.550936550608196,
    "wins": 17
   },
-  "rsm_pi_coverage": 0.85
+  "rsm_pi_coverage": 0.85,
+  "uncertainty": {
+   "P_center_vs_noise": 0.5579893702567504,
+   "P_shortfall": 0.07339266281896759,
+   "ci_pred_all": [
+    0.7319625680277937,
+    0.7886657782811892
+   ],
+   "df_pred_all": 3.677593881050899,
+   "df_shortfall": 4.5124549769704805,
+   "noise_center_mean": 0.7136084063206002,
+   "se_partition_effect": 0.009440919319895293,
+   "se_pred_all": 0.009861000591461458,
+   "se_selection_optimism": 0.014034503667299374,
+   "se_shortfall": 0.010384427551996662,
+   "sigma_b": 0.014472442920930853,
+   "t_shortfall": 2.323422238183814,
+   "z_center_vs_noise": 0.5858305819945597,
+   "z_partition_effect": 1.0462454001204113
+  }
  }
 }

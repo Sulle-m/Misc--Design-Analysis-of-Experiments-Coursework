@@ -76,6 +76,21 @@ def _fit_score(X, y, settings, train_idx, test_idx):
     return roc_auc_score(y[test_idx], p), fit_s
 
 
+def leaves_per_tree(settings: dict, X: np.ndarray, y: np.ndarray, train_idx) -> np.ndarray:
+    """Number of leaves of every tree when the pipeline is fitted on one training fold.
+
+    HistGradientBoostingClassifier keeps at least min_samples_leaf (default 20) training
+    runs in every leaf, so a tree cannot reach max_leaf_nodes when the training fold is
+    small. This diagnostic shows how many leaves the trees really have. It reads the
+    fitted trees from the private attribute _predictors.
+    """
+    with threadpool_limits(1), warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        fitted = make_pipeline(settings).fit(X[train_idx], y[train_idx])
+    boost = fitted.named_steps["boost"]
+    return np.array([int(tree.nodes["is_leaf"].sum()) for step in boost._predictors for tree in step])
+
+
 def partitions(y: np.ndarray, seed: int):
     """The five (train, test) index pairs of the partition with this seed."""
     skf = StratifiedKFold(n_splits=N_FOLDS, shuffle=True, random_state=seed)
