@@ -5,8 +5,9 @@
 numpy==2.5.5
 scipy==1.18.1
 matplotlib==3.11.2
-jupyterlab
 ipykernel==7.4.0
+# Optional, only to open the notebooks interactively (not needed to reproduce the results):
+#   pip install jupyterlab
 # Project: data handling, classifier, regression and ANOVA
 pandas==3.1.1
 scikit-learn==1.9.1
