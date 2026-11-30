@@ -1,0 +1,6 @@
+factor,low (-1),center (0),high (+1)
+A Learning rate,0.020000000000000004,0.0632455532033676,0.20000000000000004
+B Number of trees,100.0,245.0,600.0
+C Max leaves per tree,8.0,16.0,32.0
+D Sensors kept,30.0,95.0,300.0
+E Fail-class weight,1.0,3.741657386773941,13.999999999999998

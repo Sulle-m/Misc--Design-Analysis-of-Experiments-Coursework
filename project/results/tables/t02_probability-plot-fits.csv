@@ -1,0 +1,4 @@
+distribution,parameters,AD,AD_P
+normal,"mean 0.6594, SD 0.0227",0.8113,0.0346
+lognormal,"mean of ln -0.4171, SD of ln 0.0349",0.9912,0.0116
+Weibull,"shape 33.4, scale 0.6698",0.4777,0.2366
