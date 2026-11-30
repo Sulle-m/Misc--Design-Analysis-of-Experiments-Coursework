@@ -106,8 +106,22 @@ def _add_scripted(paragraph, text, bold=False, italic=False, size=None):
             r.font.size = Pt(size)
 
 
+# A hyphen-minus directly before a digit, not preceded by a letter, digit or period, is a minus sign: U+2212
+# keeps it attached to its number at a line break (dates, ranges such as "48 - 30" and "2^{5-1}" are untouched).
+MINUS = re.compile(r"(?<![\w.])-(?=\d)")
+# A short statistic and its relation stay on one line with their value: "P = 0.035", "f_{0} = 82.9", "(I = ABD".
+STAT_REL = re.compile(r"\b(P|r|t_\{0\}|f_\{0\}|z_\{0\}|I) ([=<>]) ")
+
+
+def typeset(text: str) -> str:
+    """Typographic clean-up applied to every string that goes into the document."""
+    text = MINUS.sub("\u2212", text)
+    return STAT_REL.sub(lambda m: f"{m.group(1)}\u00a0{m.group(2)}\u00a0", text)
+
+
 def add_marked_text(paragraph, text: str, size: float | None = None, bold: bool = False):
     """Add text with light markup: **bold**, *italic*, _{subscript}, ^{superscript} (scripts may sit inside bold or italic)."""
+    text = typeset(text)
     for part in MARKUP.split(text):
         if not part:
             continue
@@ -306,7 +320,10 @@ class Report:
         return n
 
     def table(self, df: pd.DataFrame, caption: str | None, col_widths_cm=None, header=True, font_size=8,
-              align_numbers=True, bold_first_col=False, bold_rows: set | None = None):
+              align_numbers=True, bold_first_col=False, bold_rows: set | None = None, right_cols: set | None = None):
+        # Word stores font sizes in half-points: round, so that the size set here is the size that is rendered
+        font_size = round(font_size * 2) / 2
+        right_cols = right_cols or set()
         if caption:
             self.caption("Table", caption)
         n_rows = len(df) + (1 if header else 0)
@@ -324,6 +341,13 @@ class Report:
             p.paragraph_format.space_before = Pt(0)
             p.paragraph_format.line_spacing = 1.0
             add_marked_text(p, str(text), size=font_size, bold=bold)
+            # the paragraph mark gets the table font size too; otherwise an empty cell keeps the 10 pt
+            # Normal size and makes its row taller than the others
+            pPr = p._p.get_or_add_pPr()
+            mark = OxmlElement("w:rPr")
+            for tag in ("w:sz", "w:szCs"):
+                el = OxmlElement(tag); el.set(qn("w:val"), str(int(round(2 * font_size)))); mark.append(el)
+            pPr.append(mark)
             p.alignment = WD_ALIGN_PARAGRAPH.RIGHT if right else WD_ALIGN_PARAGRAPH.LEFT
             if shade:
                 _set_cell_fill(cell, shade)
@@ -331,8 +355,8 @@ class Report:
         # a column is right-aligned when every non-empty value in it is numeric
         def _is_num(v):
             return (isinstance(v, (int, float)) and not isinstance(v, bool)) or _looks_numeric(v)
-        col_numeric = [align_numbers and j > 0 and all(_is_num(v) for v in df[c] if str(v).strip() not in ("", "nan"))
-                       for j, c in enumerate(df.columns)]
+        col_numeric = [(align_numbers and j > 0 and all(_is_num(v) for v in df[c] if str(v).strip() not in ("", "nan")))
+                       or c in right_cols for j, c in enumerate(df.columns)]
         r0 = 0
         if header:
             for j, c in enumerate(df.columns):

@@ -95,6 +95,14 @@ def t_factors():
     return t
 
 
+def t_leaves():
+    t = table("t06b_leaves_reached")
+    t["Learning rate"] = t["Learning rate"].map(_g)
+    t["Fail weight"] = t["Fail weight"].map(_g)
+    t = t.rename(columns={"Fail weight": "Fail-class weight", "Leaf limit": "Leaf limit (C)", "Most leaves": "Most leaves in a tree"})
+    return _fmt(t, {"Mean leaves per tree": lambda v: f"{v:.1f}"})
+
+
 def t_plan():
     s, rsm = S["screening"], S.get("rsm", {})
     rows = [
@@ -151,7 +159,7 @@ def t_lsd():
     t["pair"] = t["pair"].map(lambda s: " - ".join(_g(x.strip()) for x in s.split(" - ")))
     t["significant"] = t["significant"].map({True: "yes", False: "no"})
     t = t.rename(columns={"pair": "Pair (sensors kept)", "difference": "Difference in mean AUC", "significant": "Exceeds LSD"})
-    return _fmt(t, {"Difference in mean AUC": lambda v: f"{v:.4f}"})
+    return _fmt(t, {"Difference in mean AUC": lambda v: f"{v:.5f}"})
 
 
 def t_tests_summary():
@@ -159,10 +167,14 @@ def t_tests_summary():
     v = S.get("validation", {}).get("paired", {})
     rf = S.get("validation", {}).get("refit_test", {})
     hl, ll = _g(o["high_level"]), _g(o["low_level"])
+    rt, wc, rc = d["runs_test"], d["weekly_chi2"], S["ofat"]["rcbd_checks"]
     rows = [
-        ("Fails cluster in time (development runs)", "Runs test", f"z_{{0}} = {d['runs_test']['z']:.2f}", "-", pval(d["runs_test"]["P"]), _decision(d["runs_test"]["P"])),
-        ("Weekly fail rates equal (development runs)", "Chi-square test of homogeneity", f"χ^{{2}} = {d['weekly_chi2']['chi2']:.1f}",
-         str(d["weekly_chi2"]["df"]), pval(d["weekly_chi2"]["P"]), _decision(d["weekly_chi2"]["P"])),
+        ("Fails cluster in time (development runs)", "Runs test (exact, one-sided)", f"{rt['runs']} runs ({rt['expected']:.1f} expected)", "-",
+         pval(rt["P_exact_one_sided"]), _decision(rt["P_exact_one_sided"])),
+        ("Weekly fail rates equal (development runs)", "Chi-square test of homogeneity", f"χ^{{2}} = {wc['chi2']:.1f}",
+         str(wc["df"]), pval(wc["P"]), _decision(wc["P"])),
+        ("Same, without the chi-square approximation", "Monte Carlo test, fixed margins", f"{num(wc['draws'], 0)} draws", "-",
+         pval(wc["P_monte_carlo"]), _decision(wc["P_monte_carlo"])),
         ("Fail rate, development versus holdout", "Two-proportion z test", f"z_{{0}} = {d['prop_test_z0']:.2f}", "-", pval(d["prop_test_p"]), _decision(d["prop_test_p"])),
         ("Same, variance inflated by the weekly dispersion", "Adjusted z test", f"z_{{0}} = {d['prop_test_z_adj']:.2f}", "-", pval(d["prop_test_p_adj"]), _decision(d["prop_test_p_adj"])),
         (f"Variances, {hl} versus {ll} sensors", "F test", f"f_{{0}} = {o['F0']:.3f}", "9, 9", pval(o["F_P"]), _decision(o["F_P"])),
@@ -173,14 +185,22 @@ def t_tests_summary():
     crd = pd.DataFrame(S["ofat"]["crd"]); rcbd = pd.DataFrame(S["ofat"]["rcbd"])
     r1, r2 = crd.iloc[0], rcbd.iloc[0]
     rows += [("Six levels of sensors kept", "One-way ANOVA", f"f_{{0}} = {r1['F']:.2f}", f"{int(r1['DF'])}, {int(crd.iloc[1]['DF'])}", pval(r1["P"]), _decision(r1["P"])),
-             ("Six levels of sensors kept", "Randomized complete block ANOVA", f"f_{{0}} = {r2['F']:.2f}", f"{int(r2['DF'])}, {int(rcbd.iloc[2]['DF'])}", pval(r2["P"]), _decision(r2["P"]))]
+             ("Six levels of sensors kept", "Randomized complete block ANOVA", f"f_{{0}} = {r2['F']:.2f}", f"{int(r2['DF'])}, {int(rcbd.iloc[2]['DF'])}", pval(r2["P"]), _decision(r2["P"])),
+             ("Levels and partitions additive", "Tukey's test for nonadditivity", f"f_{{0}} = {rc['tukey_F']:.2f}", f"1, {int(rcbd.iloc[2]['DF']) - 1}", pval(rc["tukey_P"]), _decision(rc["tukey_P"])),
+             ("Six levels, sphericity not assumed", "Greenhouse-Geisser corrected F test", f"ε = {rc['gg_epsilon']:.2f}",
+              f"{rc['gg_epsilon'] * int(r2['DF']):.1f}, {rc['gg_epsilon'] * int(rcbd.iloc[2]['DF']):.1f}", pval(rc["gg_P"]), _decision(rc["gg_P"]))]
     if v:
         rows += [("Mean difference, RSM optimum versus default", "Paired t test (one-sided)", f"t_{{0}} = {v['t0']:.2f}", str(v["df"]), pval(v["P"]), _decision(v["P"])),
-                 ("Mean difference, RSM optimum versus default", "Two-sample t test (unpaired)", f"t_{{0}} = {v['two_sample_t0']:.2f}", str(2 * v["n"] - 2), pval(v["two_sample_P"]), _decision(v["two_sample_P"])),
-                 ("Variances, RSM optimum versus default", "F test", f"f_{{0}} = {v['F0']:.3f}", f"{v['n'] - 1}, {v['n'] - 1}", pval(v["F_P"]), _decision(v["F_P"])),
+                 ("Mean difference, RSM optimum versus default", "Two-sample t test (unpaired, one-sided)", f"t_{{0}} = {v['two_sample_t0']:.2f}", str(2 * v["n"] - 2), pval(v["two_sample_P"]), _decision(v["two_sample_P"])),
+                 ("Variances, RSM optimum versus default", "F test (needs independent samples)", f"f_{{0}} = {v['F0']:.3f}", f"{v['n'] - 1}, {v['n'] - 1}", pval(v["F_P"]), "Not valid: r = " + f"{v['corr']:.2f}"),
                  ("Variances, RSM optimum versus default (paired)", "Pitman-Morgan test", f"t_{{0}} = {v['pitman_t']:.2f}", str(v["pitman_df"]), pval(v["pitman_P"]), _decision(v["pitman_P"]))]
     if rf:
-        rows.append(("Holdout AUC, RSM optimum versus default, 20 refits", "Paired t test", f"t_{{0}} = {rf['t0']:.2f}", str(rf["df"]), pval(rf["P"]), _decision(rf["P"])))
+        cmp_ = S["validation"]["refit_compare"]
+        od, co = cmp_["optimum_vs_default"], cmp_["center_vs_optimum"]
+        rows += [("Holdout AUC, RSM optimum versus default, 20 refits", "Paired t test (given the holdout runs)", f"t_{{0}} = {rf['t0']:.2f}", str(rf["df"]), pval(rf["P"]), _decision(rf["P"])),
+                 ("Same, with the holdout runs resampled", "Two-way bootstrap", f"({od['ci_two_way'][0]:+.3f}, {od['ci_two_way'][1]:+.3f})", "-", pval(od["P_two_way"]), _decision(od["P_two_way"])),
+                 ("Holdout AUC, design center versus RSM optimum, 20 refits", "Paired t test (given the holdout runs)", f"t_{{0}} = {co['t0']:.2f}", "19", pval(co["P_refit"]), _decision(co["P_refit"])),
+                 ("Same, with the holdout runs resampled", "Two-way bootstrap", f"({co['ci_two_way'][0]:+.3f}, {co['ci_two_way'][1]:+.3f})", "-", pval(co["P_two_way"]), _decision(co["P_two_way"]))]
     return pd.DataFrame(rows, columns=["Question", "Test", "Statistic", "DF", "P-value", "Decision (α = 0.05)"])
 
 
@@ -218,6 +238,7 @@ def t_reg_anova():
 def t_reg_predictions():
     t = table("t14_regression_predictions")
     t = t[["Point", "fit", "CI low", "CI high", "PI low", "PI high", "Observed mean (3 blocks)"]].rename(columns={"fit": "Fitted AUC"})
+    t["Point"] = t["Point"].str.replace(r"^center \(.*\)$", "center", regex=True)
     return _fmt(t, {c: lambda v: f"{v:.4f}" for c in t.columns if c != "Point"})
 
 
@@ -236,11 +257,14 @@ def t_design_responses():
 
 def t_effects():
     t = table("t08_effects_full")
+    adj = table("t08c_effects_adjusted_error").set_index("term")["P"]
+    t["P_adj"] = t["term"].map(adj)
     t["significant"] = t["significant"].map({True: "yes", False: ""})
-    t = t[["term", "effect", "coefficient", "T", "P", "% contribution", "significant"]].rename(
-        columns={"term": "Term", "effect": "Effect", "coefficient": "Coefficient", "% contribution": "Contribution (%)", "significant": "P < 0.05"})
+    t = t[["term", "effect", "coefficient", "T", "P", "% contribution", "significant", "P_adj"]].rename(
+        columns={"term": "Term", "effect": "Effect", "coefficient": "Coefficient", "% contribution": "Contribution (%)",
+                 "significant": "P < 0.05", "P_adj": "P, D x B removed"})
     return _fmt(t, {"Effect": lambda v: f"{v:.4f}", "Coefficient": lambda v: f"{v:.4f}", "T": lambda v: f"{v:.2f}", "P": pval,
-                    "Contribution (%)": lambda v: f"{v:.2f}"})
+                    "Contribution (%)": lambda v: f"{v:.2f}", "P, D x B removed": pval})
 
 
 def t_anova_grouped():
@@ -266,14 +290,16 @@ def t_subset():
 # ------------------------------------------------------------------ appendix F
 def t_fractions():
     t = table("t17_fraction_comparison")
+    # the half-fraction estimate equals the sum of the aliased full-design effects (stated in the caption)
+    assert np.allclose(t["Half effect"].dropna(), t["Half alias sum (full design)"].dropna())
     t = t.rename(columns={"term": "Term", "Full 2^5 effect": "Full effect", "Full P": "P (full)", "Half effect": "Half effect",
-                          "Half P": "P (half)", "Half alias": "Half: aliased with", "Half alias sum (full design)": "Half: alias sum, full design",
+                          "Half P": "P (half)", "Half alias": "Half: aliased with",
                           "Quarter effect": "Quarter effect", "Quarter P": "P (quarter)", "Quarter alias": "Quarter: aliased with"})
-    cols = ["Term", "Full effect", "P (full)", "Half effect", "P (half)", "Half: aliased with", "Half: alias sum, full design",
+    cols = ["Term", "Full effect", "P (full)", "Half effect", "P (half)", "Half: aliased with",
             "Quarter effect", "P (quarter)", "Quarter: aliased with"]
     t = t[[c for c in cols if c in t.columns]]
     return _fmt(t, {"Full effect": lambda v: f"{v:.4f}", "Half effect": lambda v: f"{v:.4f}", "Quarter effect": lambda v: f"{v:.4f}",
-                    "Half: alias sum, full design": lambda v: f"{v:.4f}", "P (full)": pval, "P (half)": pval, "P (quarter)": pval})
+                    "P (full)": pval, "P (half)": pval, "P (quarter)": pval})
 
 
 # ------------------------------------------------------------------ appendix G
@@ -324,6 +350,16 @@ def t_rsm_optimum():
     return _fmt(t, {"Stationary point (coded)": lambda v: f"{v:.2f}", "Optimum (coded)": lambda v: f"{v:.3f}"})
 
 
+def t_optimum_by_partition():
+    t = table("t29e_rsm_optimum_by_partition")
+    t = t[["Partition", "Learning rate", "Trees", "Leaves per tree", "Sensors kept", "Predicted AUC", "Linear A", "Linear D"]]
+    for c in ("Trees", "Leaves per tree", "Sensors kept", "Partition"):
+        t[c] = t[c].map(_g)
+    t = t.rename(columns={"Linear A": "Linear term A", "Linear D": "Linear term D"})
+    return _fmt(t, {"Learning rate": lambda v: f"{v:.3f}", "Predicted AUC": lambda v: f"{v:.4f}",
+                    "Linear term A": lambda v: f"{v:+.4f}", "Linear term D": lambda v: f"{v:+.4f}"})
+
+
 def t_eigen():
     e = table("t29d_rsm_eigen")
     keep = ["Eigenvalue", "Value", "Dominant direction"] + [c for c in e.columns if c.startswith("w_")]
@@ -371,65 +407,95 @@ def t_gap():
 def register(R):
     L = S["ofat"]["letter"]
     T, F = "Table", "Figure"
+    sc, d, va = S["screening"], S["data"], S.get("validation", {})
+    tb = sc["time_B_factor"]
+    n_sensor = next(r["n"] for r in d["pick_fits"])
     items = [
         ("A", "t:data", T, "SECOM data set overview", t_data_overview, dict(widths=[11, 4])),
-        ("A", "t:split", T, "Time-ordered split into development and holdout runs", t_split, {}),
-        ("A", "f:data", F, "(a) Weekly fail rate with the start of the holdout period; (b) distribution of the share of missing values per sensor (log scale)", "f01_data_overview", {}),
+        ("A", "t:split", T, "Time-ordered split into development and holdout runs", t_split,
+         dict(widths=[4.4, 1.6, 1.6, 2.4, 3.0, 3.0], right=("From", "To"))),
+        ("A", "f:data", F, f"(a) Weekly fail rate. Dark bars: the {d['weekly_chi2']['weeks']} development weeks with at least 20 "
+                           "production runs, used for the quoted range and the chi-square test; light bars: the partial first week "
+                           "and the holdout period (the week in which the holdout starts is split at the dashed line). (b) "
+                           "Distribution of the share of missing values per sensor (log scale)", "f01_data_overview", {}),
         ("A", "t:factors", T, "Factors and levels; coded values on a log10 scale, center = geometric mean of the levels", t_factors, dict(widths=[1.4, 5.4, 2.2, 2.2, 2.2, 1.6])),
+        ("A", "t:leaves", T, f"Leaves per tree actually grown with 600 trees on one training fold ({num(sc['train_fold_runs'], 0)} "
+                             "production runs); every leaf keeps at least 20 production runs, so no tree reaches 64 leaves", t_leaves,
+         dict(font=7.5)),
         ("A", "t:plan", T, "Sequence of experiments. One run = one setting evaluated on one partition (5-fold cross-validation)", t_plan,
          dict(widths=[3.0, 4.8, 1.2, 2.3, 4.7], font=7.5)),
-        ("B", "f:sensors", F, "Normal, lognormal and Weibull probability plots of three sensors (n = 1,566 each). Blue points: best-fitting distribution. PPCC: probability plot correlation coefficient; A²: Anderson-Darling statistic", "f02_sensor_probability_plots", dict(width=15.5)),
-        ("B", "t:sensorfits", T, "Fit statistics of the probability plots in Figure 2. No P-value is computed for the Weibull A²; median-rank plotting positions", t_sensor_fits,
-         dict(font=7.5, widths=[1.2, 1.9, 1.1, 1.0, 4.8, 1.5, 1.3, 1.4])),
         ("B", "t:bestcounts", T, "Best-fitting distribution over the eligible sensors, by the Anderson-Darling statistic and by the PPCC", t_best_counts, {}),
+        ("B", "t:sensorfits", T, "Fit statistics of the probability plots in the next figure. No P-value is computed for the Weibull A²; "
+                                 "median-rank plotting positions", t_sensor_fits,
+         dict(font=7.5, widths=[1.2, 1.9, 1.1, 1.0, 4.8, 1.5, 1.3, 1.4])),
+        ("B", "f:sensors", F, f"Normal, lognormal and Weibull probability plots of three sensors (n = {num(n_sensor, 0)} each). Blue points: "
+                              "best-fitting distribution. PPCC: probability plot correlation coefficient; A²: Anderson-Darling statistic",
+         "f02_sensor_probability_plots", dict(width=15.5)),
         ("B", "f:noise", F, "Noise study of the response at the design center: probability plots of 500 single-fold AUC values and of 100 run responses, histogram, and the detectable effect of the 2^{5} design versus the number of blocks", "f03_response_noise", {}),
-        ("B", "t:noisefits", T, "Distribution fits of the response in the noise study", t_response_fits, {}),
+        ("B", "t:noisefits", T, "Distribution fits of the response in the noise study. No P-value is computed for the Weibull A²", t_response_fits, {}),
         ("C", "f:ofat", F, f"Cross-validated AUC versus the number of sensors kept ({L}), other factors at the design center, 10 partitions per level: (a) mean with 95% confidence interval, (b) box plots", "f09_one_factor_study", {}),
         ("C", "t:ofatsum", T, "Summary statistics per level of sensors kept (10 partitions each)", t_ofat_summary, {}),
         ("C", "t:ofatanova", T, "Single-factor ANOVA (completely randomized view) and randomized complete block ANOVA (partitions as blocks)", t_ofat_anova, dict(font=7.5)),
-        ("C", "t:lsd", T, "Fisher least significant difference comparisons of the six levels (α = 0.05)", t_lsd, {}),
-        ("C", "t:tests", T, "Summary of the hypothesis tests of Sections 4.3 and 4.7", t_tests_summary, dict(font=7.0, widths=[4.6, 3.5, 2.1, 1.0, 1.6, 2.8])),
+        ("C", "t:lsd", T, f"Fisher least significant difference (LSD) comparisons of the six levels (α = 0.05, LSD = {S['ofat']['lsd']:.5f})", t_lsd,
+         dict(right=("Exceeds LSD",))),
+        ("C", "t:tests", T, "Summary of the hypothesis tests of Sections 4.3 and 4.7", t_tests_summary, dict(font=7.0, widths=[4.6, 3.6, 2.4, 1.1, 1.5, 2.6])),
         ("D", "f:ofatreg", F, f"{S['ofat']['chosen_model'].capitalize()} regression of the AUC on the coded level of sensors kept "
-                              "(log scale), with 95% confidence and prediction intervals", "f10_one_factor_regression", dict(width=11.5)),
+                              "(log scale), with 95% confidence and prediction intervals", "f10_one_factor_regression", dict(width=13.5)),
         ("D", "t:ofatreg", T, "Simple linear and quadratic regression of the AUC on the coded level x of sensors kept (ordinary least squares)", t_ofat_regression, dict(font=7.5, widths=[1.6, 6.4, 1.9, 1.9, 1.8, 2.0])),
         ("D", "t:ofatint", T, "Fitted values with 95% confidence intervals (CI) on the mean and prediction intervals (PI) for a new run", t_ofat_intervals, {}),
-        ("D", "t:regcoef", T, "Multiple regression of the AUC on the coded factors with block indicators (reduced factorial model, 96 factorial runs)", t_reg_coefs, {}),
+        ("D", "t:regcoef", T, "Multiple regression of the AUC on the coded factors with block indicators (reduced factorial model, 96 factorial runs; block coefficients not shown)", t_reg_coefs, {}),
         ("D", "t:reganova", T, "ANOVA of the multiple regression: blocks, then the factor terms", t_reg_anova, {}),
-        ("D", "t:regpred", T, "Predictions of the multiple regression with 95% CI and PI, averaged over the three partitions", t_reg_predictions, dict(font=7.5)),
+        ("D", "t:regpred", T, "Predictions of the multiple regression with 95% CI and PI, averaged over the three partitions", t_reg_predictions,
+         dict(font=7.5, widths=[3.4, 1.8, 1.7, 1.7, 1.7, 1.7, 3.0])),
+        ("D", "f:resid", F, "Residual analysis of the reduced model with blocks; (c) residuals by block and level of D: residuals "
+                            "of opposite sign within a block show the D-by-block interaction", "f07_residuals_factorial", {}),
         ("E", "t:design", T, "2^{5} design in standard order with the center point: coded levels, AUC per block, mean and standard deviation", t_design_responses,
          dict(font=7, widths=[1.2, 1.8, 0.7, 0.7, 0.7, 0.7, 0.7, 1.6, 1.6, 1.6, 1.6, 1.4])),
-        ("E", "t:effects", T, "Effect estimates of the full 2^{5} design with t tests (SE of an effect from the error of the full model)", t_effects, dict(font=7.5)),
+        ("E", "t:effects", T, f"Effect estimates of the full 2^{{5}} design with t tests (SE of an effect from the pooled error of the full model, "
+                              f"{sc['df_error']} degrees of freedom). Last column: P with the D-by-block interaction taken out of the error "
+                              f"({sc['error_adjusted']['df']} degrees of freedom); D is then tested against its own partition variation "
+                              "(2 degrees of freedom)", t_effects, dict(font=7.5, right=("P < 0.05",))),
         ("E", "t:anova", T, "ANOVA of the full 2^{5} design with blocks and curvature, effects grouped by order", t_anova_grouped, {}),
+        ("E", "t:subset", T, "AUC effects of A, B and C in the 24 screening runs with D = +1 and E = -1 (the conditions of the response surface study)", t_subset, {}),
         ("E", "t:anovared", T, "ANOVA of the reduced model with lack of fit and pure error", t_anova_reduced, {}),
         ("E", "f:effects", F, "(a) Normal probability plot of the 31 effects, with a line through the effects that are not significant; (b) Pareto chart of |t|", "f04_effect_plots", {}),
-        ("E", "f:main", F, "Main effects plot with 95% confidence intervals; diamond: mean of the center point; dotted line: mean of the 32 corner treatments", "f05_main_effects", {}),
-        ("E", "f:inter", F, ("Interaction plot of the significant two-factor interaction " + S["screening"]["sig_2fi"][0]
-                              if len(S["screening"]["sig_2fi"]) == 1 else
+        ("E", "f:main", F, f"Main effects plot; error bars: 95% confidence intervals on the level means from the error mean square of the "
+                           f"full model ({sc['df_error']} degrees of freedom); diamond: mean of the center point; dotted line: mean of the "
+                           "32 corner treatments", "f05_main_effects", {}),
+        ("E", "f:inter", F, ("Interaction plot of the significant two-factor interaction " + sc["sig_2fi"][0]
+                              if len(sc["sig_2fi"]) == 1 else
                               "Interaction plots of the significant two-factor interactions"), "f06_interactions", {}),
-        ("E", "f:resid", F, "Residual analysis of the reduced model with blocks; (c) residuals by block and level of D: residuals "
-                            "of opposite sign within a block show the D-by-block interaction", "f07_residuals_factorial", {}),
-        ("E", "t:time", T, "Secondary response: largest effects on the training time (log10 scale)", t_time, {}),
-        ("E", "t:subset", T, "Effects of A, B and C in the 24 screening runs with D = +1 and E = -1 (the conditions of the response surface study)", t_subset, {}),
-        ("F", "t:fractions", T, "Main effects and two-factor interactions from the full design, the half fraction (I = ABCDE) and the quarter fraction (I = ABD = ACE = BCDE)", t_fractions,
-         dict(font=6.4, widths=[0.9, 1.3, 1.25, 1.3, 1.25, 1.6, 1.6, 1.4, 1.35, 2.7])),
+        ("E", "t:time", T, f"Secondary response: largest effects on the training time (log10 scale). 600 instead of 100 trees multiplies "
+                           f"the fit time by {tb['average']:.2f} on average, by {tb['low_A']:.2f} at the low and {tb['high_A']:.2f} at the "
+                           "high learning rate (AB interaction)", t_time, {}),
+        ("F", "t:fractions", T, "Main effects and two-factor interactions from the full design, the half fraction (I = ABCDE) and the quarter "
+                                "fraction (I = ABD = ACE = BCDE). Each half-fraction estimate equals the sum of the full-design effects it "
+                                "is aliased with", t_fractions,
+         dict(font=7, widths=[1.0, 1.5, 1.4, 1.5, 1.4, 2.0, 1.5, 1.5, 3.7])),
         ("F", "f:fractions", F, "Effect estimates from the full design and the two fractions", "f08_fraction_comparison", {}),
-        ("G", "t:path", T, "Path of steepest ascent from the design center (fail-class weight fixed at 1)", t_rsm_path, dict(font=7.0)),
+        ("G", "t:path", T, "Path of steepest ascent from the center of A to D, with the fail-class weight fixed at 1", t_rsm_path,
+         dict(font=7.0, right=("Sensors kept",))),
         ("G", "t:ccdlevels", T, "Levels of the face-centered central composite design", t_ccd_levels, {}),
         ("G", "t:ccdruns", T, "Central composite design: coded points, settings and AUC per block", t_ccd_runs,
-         dict(font=6.6, widths=[1.1, 1.35, 0.6, 0.6, 0.6, 0.6, 1.45, 1.0, 1.2, 1.2, 1.35, 1.35, 1.35, 1.35])),
+         dict(font=7, widths=[1.1, 1.35, 0.6, 0.6, 0.6, 0.6, 1.45, 1.0, 1.2, 1.2, 1.35, 1.35, 1.35, 1.35])),
         ("G", "t:rsmanova", T, "ANOVA of the second-order model with blocks, lack of fit and pure error", t_rsm_anova, {}),
         ("G", "t:rsmcoef", T, "Coefficients of the second-order model in coded units", t_rsm_coefs, {}),
+        ("G", "t:eigen", T, "Eigenvalues of the matrix of second-order coefficients with their eigenvectors", t_eigen,
+         dict(font=7.5, right=("Dominant direction",))),
         ("G", "t:optimum", T, "Stationary point of the fitted surface and the optimum inside the region", t_rsm_optimum, dict(font=7.5)),
-        ("G", "t:eigen", T, "Eigenvalues of the matrix of second-order coefficients with their eigenvectors", t_eigen, dict(font=7.5)),
+        ("G", "t:optpart", T, "The second-order model fitted to each partition alone (25 runs each): bounded optimum and linear terms in "
+                              "coded units", t_optimum_by_partition, dict(font=7.5)),
         ("G", "f:path", F, "(a) Steepest ascent, mean and per block; (b) normal probability plot of the second-order model residuals", "f11_rsm_path_residuals", {}),
         ("G", "f:contours", F, "Contour plots of the fitted second-order surface; two factors vary, the other two are held at the optimum (star)", "f12_rsm_contours", {}),
-        ("H", "t:valcfg", T, "Configurations compared in the validation", t_val_configs, {}),
+        ("H", "t:valcfg", T, "Configurations compared in the validation", t_val_configs, dict(right=("Sensors kept",))),
         ("H", "t:confirm", T, "Confirmation on 20 fresh partitions (seeds 3001 to 3020)", t_confirmation, dict(font=7.5)),
-        ("H", "t:pairs", T, "Paired t tests between the configurations on the 20 fresh partitions", t_pairs, dict(font=7.5)),
+        ("H", "t:pairs", T, "Paired t tests between the configurations on the 20 fresh partitions", t_pairs,
+         dict(font=7.5, widths=[6.4, 2.4, 2.0, 1.8, 2.4])),
         ("H", "f:confirm", F, "(a) Confirmation runs per configuration with mean and 95% CI; shaded: 95% prediction interval of the RSM model at the optimum. (b) Optimum versus default, paired by partition", "f15_confirmation", {}),
-        ("H", "t:holdout", T, "Time-ordered holdout check (313 newest runs), one fit per configuration; stratified bootstrap 95% interval of the AUC (2,000 resamples)", t_holdout, dict(font=7.2)),
+        ("H", "t:holdout", T, "Time-ordered holdout check (313 newest runs), one fit per configuration; stratified bootstrap 95% interval of the AUC (2,000 resamples)", t_holdout,
+         dict(font=7.2, right=("Fails caught in top 10%",))),
         ("H", "t:refits", T, "Holdout AUC over 20 refits on random 90% subsamples of the development runs (seeds 4001 to 4020)", t_refits, {}),
-        ("H", "t:gap", T, "Cross-validated AUC and mean holdout AUC per configuration", t_gap, {}),
+        ("H", "t:gap", T, "Cross-validated AUC and mean holdout AUC per configuration", t_gap, dict(widths=[4.0, 4.0, 4.0, 2.0])),
         ("H", "f:roc", F, "(a) ROC curves of the default configuration and the RSM optimum on the holdout runs, single fit; (b) holdout AUC of 20 refits per configuration, with the cross-validated AUC of the confirmation for comparison", "f16_holdout_roc", {}),
     ]
     for sec, key, kind, cap, render, opts in items:
@@ -457,4 +523,5 @@ def write_appendix(rep, R):
             rep.figure(fig(render), it["caption"], width_cm=opts.get("width", _natural_width_cm(fig(render))))
         else:
             df = render()
-            rep.table(df, it["caption"], col_widths_cm=opts.get("widths"), font_size=opts.get("font", 8))
+            rep.table(df, it["caption"], col_widths_cm=opts.get("widths"), font_size=opts.get("font", 8),
+                      right_cols=set(opts.get("right", ())))
