@@ -1,0 +1,596 @@
+column,meaning,type,n_missing,pct_missing,n_distinct,min,median,max,note
+run_id,Run number: row number in the original file (the file is in time order),integer,0,0.0,1567,1,,1567,
+timestamp,"Date and time of the line test of the run, YYYY-MM-DD HH:MM:SS, day and month repaired",text,0,0.0,1534,2008-07-19 11:55:00,,2008-10-17 06:07:00,
+timestamp_changed,"1 if the repair changed this time stamp (day and month swapped back), else 0; the 22 stamps whose day equals the month are unchanged and have 0",0/1,0,0.0,2,0,,1,
+split,"development (runs up to 2 October 2008, the first 80%) or test (3 to 17 October 2008, the newest 20%)",text,0,0.0,2,development,,test,
+fail,"Line-test result: 1 = fail, 0 = pass (original Pass/Fail 1 and -1)",0/1,0,0.0,2,0,,1,
+sensor_000,"Sensor signal, column 0 of the original file (meaning and unit not published)",number,6,0.4,1520,2743.24,3011.49,3356.35,
+sensor_001,"Sensor signal, column 1 of the original file (meaning and unit not published)",number,7,0.4,1504,2158.75,2499.4049999999997,2846.44,
+sensor_002,"Sensor signal, column 2 of the original file (meaning and unit not published)",number,14,0.9,507,2060.66,2201.0667,2315.2667,
+sensor_003,"Sensor signal, column 3 of the original file (meaning and unit not published)",number,14,0.9,518,0.0,1285.2144,3715.0417,
+sensor_004,"Sensor signal, column 4 of the original file (meaning and unit not published)",number,14,0.9,503,0.6815,1.3168,1114.5366,
+sensor_005,"Sensor signal, column 5 of the original file (meaning and unit not published)",number,14,0.9,1,100.0,100.0,100.0,constant: one value whenever recorded
+sensor_006,"Sensor signal, column 6 of the original file (meaning and unit not published)",number,14,0.9,510,82.1311,101.5122,129.2522,
+sensor_007,"Sensor signal, column 7 of the original file (meaning and unit not published)",number,9,0.6,89,0.0,0.1224,0.1286,
+sensor_008,"Sensor signal, column 8 of the original file (meaning and unit not published)",number,2,0.1,1208,1.1909999999999998,1.4616,1.6564,
+sensor_009,"Sensor signal, column 9 of the original file (meaning and unit not published)",number,2,0.1,568,-0.0534,-0.0013,0.0749,
+sensor_010,"Sensor signal, column 10 of the original file (meaning and unit not published)",number,2,0.1,392,-0.0349,0.0004,0.053,
+sensor_011,"Sensor signal, column 11 of the original file (meaning and unit not published)",number,2,0.1,378,0.6554,0.9658,0.9848,
+sensor_012,"Sensor signal, column 12 of the original file (meaning and unit not published)",number,2,0.1,1547,182.09400000000002,199.5356,272.0451,
+sensor_013,"Sensor signal, column 13 of the original file (meaning and unit not published)",number,3,0.2,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_014,"Sensor signal, column 14 of the original file (meaning and unit not published)",number,3,0.2,1555,2.2493,8.966999999999999,19.5465,
+sensor_015,"Sensor signal, column 15 of the original file (meaning and unit not published)",number,3,0.2,1561,333.4486,412.2191,824.9271,
+sensor_016,"Sensor signal, column 16 of the original file (meaning and unit not published)",number,3,0.2,1477,4.4696,9.85175,102.8677,
+sensor_017,"Sensor signal, column 17 of the original file (meaning and unit not published)",number,3,0.2,281,0.5794,0.9726,0.9848,
+sensor_018,"Sensor signal, column 18 of the original file (meaning and unit not published)",number,3,0.2,1548,169.1774,189.6642,215.5977,
+sensor_019,"Sensor signal, column 19 of the original file (meaning and unit not published)",number,10,0.6,361,9.8773,12.4996,12.9898,
+sensor_020,"Sensor signal, column 20 of the original file (meaning and unit not published)",number,0,0.0,552,1.1797,1.406,1.4534,
+sensor_021,"Sensor signal, column 21 of the original file (meaning and unit not published)",number,2,0.1,1295,-7150.25,-5523.25,0.0,
+sensor_022,"Sensor signal, column 22 of the original file (meaning and unit not published)",number,2,0.1,1176,0.0,2664.0,3656.25,
+sensor_023,"Sensor signal, column 23 of the original file (meaning and unit not published)",number,2,0.1,1480,-9986.75,-3820.75,2363.0,
+sensor_024,"Sensor signal, column 24 of the original file (meaning and unit not published)",number,2,0.1,1494,-14804.5,-78.75,14106.0,
+sensor_025,"Sensor signal, column 25 of the original file (meaning and unit not published)",number,2,0.1,704,0.0,1.2830000000000001,1.3828,
+sensor_026,"Sensor signal, column 26 of the original file (meaning and unit not published)",number,2,0.1,624,0.0,1.9865,2.0528,
+sensor_027,"Sensor signal, column 27 of the original file (meaning and unit not published)",number,2,0.1,1148,0.0,7.2647,7.6588,
+sensor_028,"Sensor signal, column 28 of the original file (meaning and unit not published)",number,2,0.1,869,59.4,69.1556,77.9,
+sensor_029,"Sensor signal, column 29 of the original file (meaning and unit not published)",number,2,0.1,188,0.6667,2.3778,3.5111,
+sensor_030,"Sensor signal, column 30 of the original file (meaning and unit not published)",number,2,0.1,842,0.0341,0.1867,0.2851,
+sensor_031,"Sensor signal, column 31 of the original file (meaning and unit not published)",number,2,0.1,1275,2.0698,3.431,4.8044,
+sensor_032,"Sensor signal, column 32 of the original file (meaning and unit not published)",number,1,0.1,338,83.1829,85.13544999999999,105.6038,
+sensor_033,"Sensor signal, column 33 of the original file (meaning and unit not published)",number,1,0.1,330,7.6032,8.7698,23.3453,
+sensor_034,"Sensor signal, column 34 of the original file (meaning and unit not published)",number,1,0.1,329,49.8348,50.3964,59.7711,
+sensor_035,"Sensor signal, column 35 of the original file (meaning and unit not published)",number,1,0.1,331,63.6774,64.1658,94.2641,
+sensor_036,"Sensor signal, column 36 of the original file (meaning and unit not published)",number,1,0.1,330,40.2289,49.6036,50.1652,
+sensor_037,"Sensor signal, column 37 of the original file (meaning and unit not published)",number,1,0.1,325,64.9193,66.23179999999999,67.9586,
+sensor_038,"Sensor signal, column 38 of the original file (meaning and unit not published)",number,1,0.1,329,84.7327,86.8207,88.4188,
+sensor_039,"Sensor signal, column 39 of the original file (meaning and unit not published)",number,1,0.1,333,111.7128,118.39930000000001,133.3898,
+sensor_040,"Sensor signal, column 40 of the original file (meaning and unit not published)",number,24,1.5,291,1.4340000000000002,78.29,86.12,
+sensor_041,"Sensor signal, column 41 of the original file (meaning and unit not published)",number,24,1.5,315,-0.0759,3.074,37.88,
+sensor_042,"Sensor signal, column 42 of the original file (meaning and unit not published)",number,1,0.1,1,70.0,70.0,70.0,constant: one value whenever recorded
+sensor_043,"Sensor signal, column 43 of the original file (meaning and unit not published)",number,1,0.1,1523,342.7545,353.72090000000003,377.2973,
+sensor_044,"Sensor signal, column 44 of the original file (meaning and unit not published)",number,1,0.1,1376,9.464,10.03485,11.052999999999999,
+sensor_045,"Sensor signal, column 45 of the original file (meaning and unit not published)",number,1,0.1,1520,108.8464,136.4,176.3136,
+sensor_046,"Sensor signal, column 46 of the original file (meaning and unit not published)",number,1,0.1,1562,699.8139,733.45,789.7523,
+sensor_047,"Sensor signal, column 47 of the original file (meaning and unit not published)",number,1,0.1,1341,0.4967,1.25105,1.5111,
+sensor_048,"Sensor signal, column 48 of the original file (meaning and unit not published)",number,1,0.1,1486,125.7982,140.00775,163.2509,
+sensor_049,"Sensor signal, column 49 of the original file (meaning and unit not published)",number,1,0.1,1,1.0,1.0,1.0,constant: one value whenever recorded
+sensor_050,"Sensor signal, column 50 of the original file (meaning and unit not published)",number,1,0.1,1520,607.3927,631.3709,667.7418,
+sensor_051,"Sensor signal, column 51 of the original file (meaning and unit not published)",number,1,0.1,1562,40.2614,183.31815,258.5432,
+sensor_052,"Sensor signal, column 52 of the original file (meaning and unit not published)",number,1,0.1,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_053,"Sensor signal, column 53 of the original file (meaning and unit not published)",number,4,0.3,153,3.7060000000000004,4.596,4.763999999999999,
+sensor_054,"Sensor signal, column 54 of the original file (meaning and unit not published)",number,4,0.3,169,3.932,4.843,5.011,
+sensor_055,"Sensor signal, column 55 of the original file (meaning and unit not published)",number,4,0.3,107,2801.0,2854.0,2936.0,
+sensor_056,"Sensor signal, column 56 of the original file (meaning and unit not published)",number,4,0.3,187,0.8755,0.9309999999999999,0.9378,
+sensor_057,"Sensor signal, column 57 of the original file (meaning and unit not published)",number,4,0.3,159,0.9319,0.9493,0.9598,
+sensor_058,"Sensor signal, column 58 of the original file (meaning and unit not published)",number,4,0.3,382,4.2199,4.5727,4.8475,
+sensor_059,"Sensor signal, column 59 of the original file (meaning and unit not published)",number,7,0.4,1500,-28.9882,0.9472499999999999,168.1455,
+sensor_060,"Sensor signal, column 60 of the original file (meaning and unit not published)",number,6,0.4,1498,324.7145,353.7991,373.8664,
+sensor_061,"Sensor signal, column 61 of the original file (meaning and unit not published)",number,6,0.4,1418,9.4611,10.4367,11.7849,
+sensor_062,"Sensor signal, column 62 of the original file (meaning and unit not published)",number,6,0.4,1518,81.49,116.2118,287.1509,
+sensor_063,"Sensor signal, column 63 of the original file (meaning and unit not published)",number,7,0.4,1534,1.6591,13.24605,188.0923,
+sensor_064,"Sensor signal, column 64 of the original file (meaning and unit not published)",number,7,0.4,1496,6.4482,20.021349999999998,48.9882,
+sensor_065,"Sensor signal, column 65 of the original file (meaning and unit not published)",number,7,0.4,1550,4.308,26.26145,118.0836,
+sensor_066,"Sensor signal, column 66 of the original file (meaning and unit not published)",number,6,0.4,1559,632.4226,706.4536,770.6084,
+sensor_067,"Sensor signal, column 67 of the original file (meaning and unit not published)",number,6,0.4,1306,0.4137,0.9783,7272.8283,
+sensor_068,"Sensor signal, column 68 of the original file (meaning and unit not published)",number,6,0.4,1479,87.0255,147.5973,167.8309,
+sensor_069,"Sensor signal, column 69 of the original file (meaning and unit not published)",number,6,0.4,1,1.0,1.0,1.0,constant: one value whenever recorded
+sensor_070,"Sensor signal, column 70 of the original file (meaning and unit not published)",number,6,0.4,1533,581.7773,619.0327,722.6018,
+sensor_071,"Sensor signal, column 71 of the original file (meaning and unit not published)",number,6,0.4,1557,21.4332,102.6043,238.4775,
+sensor_072,"Sensor signal, column 72 of the original file (meaning and unit not published)",number,794,50.7,773,-59.4777,152.2972,175.4132,missing in more than half of the runs
+sensor_073,"Sensor signal, column 73 of the original file (meaning and unit not published)",number,794,50.7,770,456.0447,466.0817,692.4256,missing in more than half of the runs
+sensor_074,"Sensor signal, column 74 of the original file (meaning and unit not published)",number,6,0.4,2,0.0,0.0,4.1955,
+sensor_075,"Sensor signal, column 75 of the original file (meaning and unit not published)",number,24,1.5,675,-0.1049,-0.0063,0.2315,
+sensor_076,"Sensor signal, column 76 of the original file (meaning and unit not published)",number,24,1.5,891,-0.1862,-0.0289,0.0723,
+sensor_077,"Sensor signal, column 77 of the original file (meaning and unit not published)",number,24,1.5,842,-0.1046,-0.0099,0.1331,
+sensor_078,"Sensor signal, column 78 of the original file (meaning and unit not published)",number,24,1.5,995,-0.3482,-0.0125,0.2492,
+sensor_079,"Sensor signal, column 79 of the original file (meaning and unit not published)",number,24,1.5,691,-0.0568,0.0006,0.1013,
+sensor_080,"Sensor signal, column 80 of the original file (meaning and unit not published)",number,24,1.5,922,-0.1437,-0.0087,0.1186,
+sensor_081,"Sensor signal, column 81 of the original file (meaning and unit not published)",number,24,1.5,580,-0.0982,-0.0196,0.0584,
+sensor_082,"Sensor signal, column 82 of the original file (meaning and unit not published)",number,24,1.5,888,-0.2129,0.0076,0.1437,
+sensor_083,"Sensor signal, column 83 of the original file (meaning and unit not published)",number,1,0.1,1506,5.8257,7.4674499999999995,8.9904,
+sensor_084,"Sensor signal, column 84 of the original file (meaning and unit not published)",number,12,0.8,180,0.1174,0.133,0.1505,
+sensor_085,"Sensor signal, column 85 of the original file (meaning and unit not published)",number,1341,85.6,97,0.1053,0.11355000000000001,0.1184,missing in more than half of the runs
+sensor_086,"Sensor signal, column 86 of the original file (meaning and unit not published)",number,0,0.0,472,2.2425,2.4039,2.5555,
+sensor_087,"Sensor signal, column 87 of the original file (meaning and unit not published)",number,0,0.0,249,0.7749,0.9874,0.9935,
+sensor_088,"Sensor signal, column 88 of the original file (meaning and unit not published)",number,0,0.0,973,1627.4714,1809.2492,2105.1823,
+sensor_089,"Sensor signal, column 89 of the original file (meaning and unit not published)",number,51,3.3,650,0.1113,0.1901,1.4727,
+sensor_090,"Sensor signal, column 90 of the original file (meaning and unit not published)",number,51,3.3,1513,7397.31,8825.435099999999,10746.6,
+sensor_091,"Sensor signal, column 91 of the original file (meaning and unit not published)",number,6,0.4,1191,-0.35700000000000004,0.0,0.3627,
+sensor_092,"Sensor signal, column 92 of the original file (meaning and unit not published)",number,2,0.1,180,-0.0126,0.0004,0.0281,
+sensor_093,"Sensor signal, column 93 of the original file (meaning and unit not published)",number,2,0.1,174,-0.0171,-0.0002,0.0133,
+sensor_094,"Sensor signal, column 94 of the original file (meaning and unit not published)",number,6,0.4,22,-0.002,0.0,0.0011,
+sensor_095,"Sensor signal, column 95 of the original file (meaning and unit not published)",number,6,0.4,14,-0.0009,0.0,0.0009,
+sensor_096,"Sensor signal, column 96 of the original file (meaning and unit not published)",number,6,0.4,1333,-1.4803,0.0039,2.5093,
+sensor_097,"Sensor signal, column 97 of the original file (meaning and unit not published)",number,6,0.4,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_098,"Sensor signal, column 98 of the original file (meaning and unit not published)",number,6,0.4,1420,-5.2717,0.0,2.5698,
+sensor_099,"Sensor signal, column 99 of the original file (meaning and unit not published)",number,6,0.4,272,-0.5283,0.0,0.8854,
+sensor_100,"Sensor signal, column 100 of the original file (meaning and unit not published)",number,6,0.4,35,-0.003,0.0,0.0023,
+sensor_101,"Sensor signal, column 101 of the original file (meaning and unit not published)",number,6,0.4,29,-0.0024,0.0,0.0017,
+sensor_102,"Sensor signal, column 102 of the original file (meaning and unit not published)",number,6,0.4,1066,-0.5353,0.0,0.2979,
+sensor_103,"Sensor signal, column 103 of the original file (meaning and unit not published)",number,2,0.1,153,-0.0329,-0.0101,0.0203,
+sensor_104,"Sensor signal, column 104 of the original file (meaning and unit not published)",number,2,0.1,55,-0.0119,0.0,0.0071,
+sensor_105,"Sensor signal, column 105 of the original file (meaning and unit not published)",number,6,0.4,177,-0.0281,-0.0002,0.0127,
+sensor_106,"Sensor signal, column 106 of the original file (meaning and unit not published)",number,6,0.4,180,-0.0133,0.0002,0.0172,
+sensor_107,"Sensor signal, column 107 of the original file (meaning and unit not published)",number,6,0.4,1159,-0.5226,0.0,0.4856,
+sensor_108,"Sensor signal, column 108 of the original file (meaning and unit not published)",number,6,0.4,1183,-0.3454,-0.0112,0.3938,
+sensor_109,"Sensor signal, column 109 of the original file (meaning and unit not published)",number,1018,65.0,96,0.7848,0.981,0.9842,missing in more than half of the runs
+sensor_110,"Sensor signal, column 110 of the original file (meaning and unit not published)",number,1018,65.0,546,88.1938,101.4817,106.9227,missing in more than half of the runs
+sensor_111,"Sensor signal, column 111 of the original file (meaning and unit not published)",number,1018,65.0,545,213.0083,231.2012,236.9546,missing in more than half of the runs
+sensor_112,"Sensor signal, column 112 of the original file (meaning and unit not published)",number,715,45.6,249,0.0,0.46285,0.4885,
+sensor_113,"Sensor signal, column 113 of the original file (meaning and unit not published)",number,0,0.0,468,0.8534,0.9464,0.9763,
+sensor_114,"Sensor signal, column 114 of the original file (meaning and unit not published)",number,0,0.0,20,0.0,0.0,0.0414,
+sensor_115,"Sensor signal, column 115 of the original file (meaning and unit not published)",number,0,0.0,1567,544.0254,750.8614,924.5318,
+sensor_116,"Sensor signal, column 116 of the original file (meaning and unit not published)",number,0,0.0,136,0.89,0.9905,0.9924,
+sensor_117,"Sensor signal, column 117 of the original file (meaning and unit not published)",number,0,0.0,1527,52.8068,58.5491,311.7344,
+sensor_118,"Sensor signal, column 118 of the original file (meaning and unit not published)",number,24,1.5,328,0.5274,0.599,0.6245,
+sensor_119,"Sensor signal, column 119 of the original file (meaning and unit not published)",number,0,0.0,249,0.8411,0.9694,0.9827,
+sensor_120,"Sensor signal, column 120 of the original file (meaning and unit not published)",number,0,0.0,1269,5.1259,6.3136,7.522,
+sensor_121,"Sensor signal, column 121 of the original file (meaning and unit not published)",number,9,0.6,54,15.46,15.79,16.07,
+sensor_122,"Sensor signal, column 122 of the original file (meaning and unit not published)",number,9,0.6,309,1.671,3.877,6.888999999999999,
+sensor_123,"Sensor signal, column 123 of the original file (meaning and unit not published)",number,9,0.6,50,15.17,15.83,16.1,
+sensor_124,"Sensor signal, column 124 of the original file (meaning and unit not published)",number,9,0.6,59,15.43,15.78,16.1,
+sensor_125,"Sensor signal, column 125 of the original file (meaning and unit not published)",number,9,0.6,155,0.3122,1.1440000000000001,2.465,
+sensor_126,"Sensor signal, column 126 of the original file (meaning and unit not published)",number,9,0.6,273,2.34,2.735,3.991,
+sensor_127,"Sensor signal, column 127 of the original file (meaning and unit not published)",number,9,0.6,324,0.3161,0.6539,1.175,
+sensor_128,"Sensor signal, column 128 of the original file (meaning and unit not published)",number,9,0.6,268,0.0,3.195,3.895,
+sensor_129,"Sensor signal, column 129 of the original file (meaning and unit not published)",number,9,0.6,93,-3.779,-0.1419,2.458,
+sensor_130,"Sensor signal, column 130 of the original file (meaning and unit not published)",number,9,0.6,310,0.4199,0.75875,0.8884,
+sensor_131,"Sensor signal, column 131 of the original file (meaning and unit not published)",number,9,0.6,68,0.9936,0.99775,1.0190000000000001,
+sensor_132,"Sensor signal, column 132 of the original file (meaning and unit not published)",number,8,0.5,306,2.1911,2.3124,2.4723,
+sensor_133,"Sensor signal, column 133 of the original file (meaning and unit not published)",number,8,0.5,336,980.451,1004.05,1020.9944,
+sensor_134,"Sensor signal, column 134 of the original file (meaning and unit not published)",number,8,0.5,335,33.3658,38.9026,64.1287,
+sensor_135,"Sensor signal, column 135 of the original file (meaning and unit not published)",number,5,0.3,134,58.0,109.0,994.0,
+sensor_136,"Sensor signal, column 136 of the original file (meaning and unit not published)",number,6,0.4,1089,36.1,134.6,295.8,
+sensor_137,"Sensor signal, column 137 of the original file (meaning and unit not published)",number,7,0.4,1059,19.2,117.7,334.7,
+sensor_138,"Sensor signal, column 138 of the original file (meaning and unit not published)",number,14,0.9,348,19.8,55.9001,141.7998,
+sensor_139,"Sensor signal, column 139 of the original file (meaning and unit not published)",number,14,0.9,518,0.0,339.561,1770.6909,
+sensor_140,"Sensor signal, column 140 of the original file (meaning and unit not published)",number,14,0.9,498,0.0319,0.2358,9998.8944,
+sensor_141,"Sensor signal, column 141 of the original file (meaning and unit not published)",number,14,0.9,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_142,"Sensor signal, column 142 of the original file (meaning and unit not published)",number,14,0.9,374,1.74,6.26,103.39,
+sensor_143,"Sensor signal, column 143 of the original file (meaning and unit not published)",number,9,0.6,63,0.0,0.0039,0.0121,
+sensor_144,"Sensor signal, column 144 of the original file (meaning and unit not published)",number,2,0.1,961,0.0324,0.1075,0.6253,
+sensor_145,"Sensor signal, column 145 of the original file (meaning and unit not published)",number,2,0.1,656,0.0214,0.0586,0.2507,
+sensor_146,"Sensor signal, column 146 of the original file (meaning and unit not published)",number,2,0.1,579,0.0227,0.05,0.2479,
+sensor_147,"Sensor signal, column 147 of the original file (meaning and unit not published)",number,2,0.1,294,0.0043,0.0159,0.9783,
+sensor_148,"Sensor signal, column 148 of the original file (meaning and unit not published)",number,2,0.1,1551,1.4208,7.9173,742.9421,
+sensor_149,"Sensor signal, column 149 of the original file (meaning and unit not published)",number,3,0.2,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_150,"Sensor signal, column 150 of the original file (meaning and unit not published)",number,3,0.2,1443,1.337,5.951,22.318,
+sensor_151,"Sensor signal, column 151 of the original file (meaning and unit not published)",number,3,0.2,1498,2.02,10.993500000000001,536.564,
+sensor_152,"Sensor signal, column 152 of the original file (meaning and unit not published)",number,3,0.2,1394,0.1544,0.4687,924.378,
+sensor_153,"Sensor signal, column 153 of the original file (meaning and unit not published)",number,3,0.2,219,0.0036,0.0111,0.2389,
+sensor_154,"Sensor signal, column 154 of the original file (meaning and unit not published)",number,3,0.2,1551,1.2438,7.5127,191.5478,
+sensor_155,"Sensor signal, column 155 of the original file (meaning and unit not published)",number,10,0.6,65,0.14,0.32,12.71,
+sensor_156,"Sensor signal, column 156 of the original file (meaning and unit not published)",number,0,0.0,722,0.0111,0.0487,2.2016,
+sensor_157,"Sensor signal, column 157 of the original file (meaning and unit not published)",number,1429,91.2,128,0.0118,0.03545,0.2876,missing in more than half of the runs
+sensor_158,"Sensor signal, column 158 of the original file (meaning and unit not published)",number,1429,91.2,138,234.0996,1020.30005,2505.2998,missing in more than half of the runs
+sensor_159,"Sensor signal, column 159 of the original file (meaning and unit not published)",number,2,0.1,954,0.0,623.0,7791.0,
+sensor_160,"Sensor signal, column 160 of the original file (meaning and unit not published)",number,2,0.1,744,0.0,438.0,4170.0,
+sensor_161,"Sensor signal, column 161 of the original file (meaning and unit not published)",number,2,0.1,1411,0.0,2614.0,37943.0,
+sensor_162,"Sensor signal, column 162 of the original file (meaning and unit not published)",number,2,0.1,1325,0.0,1784.0,36871.0,
+sensor_163,"Sensor signal, column 163 of the original file (meaning and unit not published)",number,2,0.1,260,0.0,0.12,0.9570000000000001,
+sensor_164,"Sensor signal, column 164 of the original file (meaning and unit not published)",number,2,0.1,219,0.0,0.08900000000000001,1.817,
+sensor_165,"Sensor signal, column 165 of the original file (meaning and unit not published)",number,2,0.1,404,0.0,0.184,3.286,
+sensor_166,"Sensor signal, column 166 of the original file (meaning and unit not published)",number,2,0.1,62,0.8,2.6,21.1,
+sensor_167,"Sensor signal, column 167 of the original file (meaning and unit not published)",number,2,0.1,31,0.3,1.2,16.3,
+sensor_168,"Sensor signal, column 168 of the original file (meaning and unit not published)",number,2,0.1,207,0.033,0.11900000000000001,0.725,
+sensor_169,"Sensor signal, column 169 of the original file (meaning and unit not published)",number,2,0.1,652,0.046,0.41200000000000003,1.143,
+sensor_170,"Sensor signal, column 170 of the original file (meaning and unit not published)",number,1,0.1,331,0.2979,0.6859999999999999,1.153,
+sensor_171,"Sensor signal, column 171 of the original file (meaning and unit not published)",number,1,0.1,306,0.0089,0.1125,0.494,
+sensor_172,"Sensor signal, column 172 of the original file (meaning and unit not published)",number,1,0.1,307,0.1287,0.32384999999999997,0.5484,
+sensor_173,"Sensor signal, column 173 of the original file (meaning and unit not published)",number,1,0.1,319,0.2538,0.5776,0.8643,
+sensor_174,"Sensor signal, column 174 of the original file (meaning and unit not published)",number,1,0.1,308,0.1287,0.32384999999999997,0.5484,
+sensor_175,"Sensor signal, column 175 of the original file (meaning and unit not published)",number,1,0.1,327,0.4616,0.7682,1.172,
+sensor_176,"Sensor signal, column 176 of the original file (meaning and unit not published)",number,1,0.1,319,0.0735,0.2429,0.4411,
+sensor_177,"Sensor signal, column 177 of the original file (meaning and unit not published)",number,1,0.1,250,0.047,0.299,1.858,
+sensor_178,"Sensor signal, column 178 of the original file (meaning and unit not published)",number,24,1.5,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_179,"Sensor signal, column 179 of the original file (meaning and unit not published)",number,1,0.1,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_180,"Sensor signal, column 180 of the original file (meaning and unit not published)",number,1,0.1,890,9.4,18.69,48.67,
+sensor_181,"Sensor signal, column 181 of the original file (meaning and unit not published)",number,1,0.1,687,0.09300000000000001,0.524,3.573,
+sensor_182,"Sensor signal, column 182 of the original file (meaning and unit not published)",number,1,0.1,905,3.17,10.17,55.0,
+sensor_183,"Sensor signal, column 183 of the original file (meaning and unit not published)",number,1,0.1,1508,5.013999999999999,27.200499999999998,72.947,
+sensor_184,"Sensor signal, column 184 of the original file (meaning and unit not published)",number,1,0.1,1054,0.0297,0.1326,3.2283,
+sensor_185,"Sensor signal, column 185 of the original file (meaning and unit not published)",number,1,0.1,739,1.94,6.735,267.91,
+sensor_186,"Sensor signal, column 186 of the original file (meaning and unit not published)",number,1,0.1,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_187,"Sensor signal, column 187 of the original file (meaning and unit not published)",number,1,0.1,1015,6.22,17.865000000000002,307.93,
+sensor_188,"Sensor signal, column 188 of the original file (meaning and unit not published)",number,1,0.1,1550,6.6129999999999995,40.209500000000006,191.83,
+sensor_189,"Sensor signal, column 189 of the original file (meaning and unit not published)",number,1,0.1,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_190,"Sensor signal, column 190 of the original file (meaning and unit not published)",number,4,0.3,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_191,"Sensor signal, column 191 of the original file (meaning and unit not published)",number,4,0.3,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_192,"Sensor signal, column 192 of the original file (meaning and unit not published)",number,4,0.3,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_193,"Sensor signal, column 193 of the original file (meaning and unit not published)",number,4,0.3,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_194,"Sensor signal, column 194 of the original file (meaning and unit not published)",number,4,0.3,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_195,"Sensor signal, column 195 of the original file (meaning and unit not published)",number,4,0.3,206,0.08,0.259,4.838,
+sensor_196,"Sensor signal, column 196 of the original file (meaning and unit not published)",number,7,0.4,867,1.75,6.78,396.11,
+sensor_197,"Sensor signal, column 197 of the original file (meaning and unit not published)",number,6,0.4,898,9.22,19.37,252.87,
+sensor_198,"Sensor signal, column 198 of the original file (meaning and unit not published)",number,6,0.4,773,0.09,0.424,10.017000000000001,
+sensor_199,"Sensor signal, column 199 of the original file (meaning and unit not published)",number,6,0.4,920,2.77,8.57,390.12,
+sensor_200,"Sensor signal, column 200 of the original file (meaning and unit not published)",number,7,0.4,1008,3.21,17.235,199.62,
+sensor_201,"Sensor signal, column 201 of the original file (meaning and unit not published)",number,7,0.4,861,0.0,6.76,126.53,
+sensor_202,"Sensor signal, column 202 of the original file (meaning and unit not published)",number,7,0.4,1470,0.0,8.462,490.561,
+sensor_203,"Sensor signal, column 203 of the original file (meaning and unit not published)",number,6,0.4,1501,7.728,30.096999999999998,500.349,
+sensor_204,"Sensor signal, column 204 of the original file (meaning and unit not published)",number,6,0.4,1210,0.0429,0.1582,9998.4483,
+sensor_205,"Sensor signal, column 205 of the original file (meaning and unit not published)",number,6,0.4,841,2.3,7.74,320.05,
+sensor_206,"Sensor signal, column 206 of the original file (meaning and unit not published)",number,6,0.4,2,0.0,0.0,2.0,
+sensor_207,"Sensor signal, column 207 of the original file (meaning and unit not published)",number,6,0.4,1046,4.01,19.72,457.65,
+sensor_208,"Sensor signal, column 208 of the original file (meaning and unit not published)",number,6,0.4,1549,5.359,73.248,172.34900000000002,
+sensor_209,"Sensor signal, column 209 of the original file (meaning and unit not published)",number,6,0.4,2,0.0,0.0,46.15,
+sensor_210,"Sensor signal, column 210 of the original file (meaning and unit not published)",number,24,1.5,798,0.0319,0.0797,0.5164,
+sensor_211,"Sensor signal, column 211 of the original file (meaning and unit not published)",number,24,1.5,653,0.0022,0.0532,0.3227,
+sensor_212,"Sensor signal, column 212 of the original file (meaning and unit not published)",number,24,1.5,681,0.0071,0.0416,0.5941,
+sensor_213,"Sensor signal, column 213 of the original file (meaning and unit not published)",number,24,1.5,810,0.0037,0.055999999999999994,1.2837,
+sensor_214,"Sensor signal, column 214 of the original file (meaning and unit not published)",number,24,1.5,803,0.0193,0.0754,0.7615,
+sensor_215,"Sensor signal, column 215 of the original file (meaning and unit not published)",number,24,1.5,823,0.0059,0.0825,0.3429,
+sensor_216,"Sensor signal, column 216 of the original file (meaning and unit not published)",number,24,1.5,728,0.0097,0.0846,0.2828,
+sensor_217,"Sensor signal, column 217 of the original file (meaning and unit not published)",number,24,1.5,836,0.0079,0.0617,0.6744,
+sensor_218,"Sensor signal, column 218 of the original file (meaning and unit not published)",number,1,0.1,1539,1.034,3.63075,8.8015,
+sensor_219,"Sensor signal, column 219 of the original file (meaning and unit not published)",number,12,0.8,64,0.0007,0.003,0.0163,
+sensor_220,"Sensor signal, column 220 of the original file (meaning and unit not published)",number,1341,85.6,69,0.0057,0.00895,0.024,missing in more than half of the runs
+sensor_221,"Sensor signal, column 221 of the original file (meaning and unit not published)",number,0,0.0,408,0.02,0.0609,0.2305,
+sensor_222,"Sensor signal, column 222 of the original file (meaning and unit not published)",number,0,0.0,178,0.0003,0.0023,0.9911,
+sensor_223,"Sensor signal, column 223 of the original file (meaning and unit not published)",number,0,0.0,973,32.2637,119.436,1768.8802,
+sensor_224,"Sensor signal, column 224 of the original file (meaning and unit not published)",number,51,3.3,720,0.0093,0.0398,1.4361,
+sensor_225,"Sensor signal, column 225 of the original file (meaning and unit not published)",number,51,3.3,1472,168.7998,967.2998,3601.2998,
+sensor_226,"Sensor signal, column 226 of the original file (meaning and unit not published)",number,6,0.4,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_227,"Sensor signal, column 227 of the original file (meaning and unit not published)",number,2,0.1,329,0.0062,0.0165,0.1541,
+sensor_228,"Sensor signal, column 228 of the original file (meaning and unit not published)",number,2,0.1,292,0.0072,0.0155,0.2133,
+sensor_229,"Sensor signal, column 229 of the original file (meaning and unit not published)",number,6,0.4,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_230,"Sensor signal, column 230 of the original file (meaning and unit not published)",number,6,0.4,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_231,"Sensor signal, column 231 of the original file (meaning and unit not published)",number,6,0.4,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_232,"Sensor signal, column 232 of the original file (meaning and unit not published)",number,6,0.4,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_233,"Sensor signal, column 233 of the original file (meaning and unit not published)",number,6,0.4,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_234,"Sensor signal, column 234 of the original file (meaning and unit not published)",number,6,0.4,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_235,"Sensor signal, column 235 of the original file (meaning and unit not published)",number,6,0.4,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_236,"Sensor signal, column 236 of the original file (meaning and unit not published)",number,6,0.4,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_237,"Sensor signal, column 237 of the original file (meaning and unit not published)",number,6,0.4,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_238,"Sensor signal, column 238 of the original file (meaning and unit not published)",number,2,0.1,93,0.0013,0.0046,0.0244,
+sensor_239,"Sensor signal, column 239 of the original file (meaning and unit not published)",number,2,0.1,80,0.0014,0.0044,0.0236,
+sensor_240,"Sensor signal, column 240 of the original file (meaning and unit not published)",number,6,0.4,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_241,"Sensor signal, column 241 of the original file (meaning and unit not published)",number,6,0.4,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_242,"Sensor signal, column 242 of the original file (meaning and unit not published)",number,6,0.4,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_243,"Sensor signal, column 243 of the original file (meaning and unit not published)",number,6,0.4,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_244,"Sensor signal, column 244 of the original file (meaning and unit not published)",number,1018,65.0,66,0.0003,0.0017,1.9844,missing in more than half of the runs
+sensor_245,"Sensor signal, column 245 of the original file (meaning and unit not published)",number,1018,65.0,539,0.2914,1.1851,99.9022,missing in more than half of the runs
+sensor_246,"Sensor signal, column 246 of the original file (meaning and unit not published)",number,1018,65.0,547,1.1022,3.673,237.1837,missing in more than half of the runs
+sensor_247,"Sensor signal, column 247 of the original file (meaning and unit not published)",number,715,45.6,490,0.0,0.027,0.4914,
+sensor_248,"Sensor signal, column 248 of the original file (meaning and unit not published)",number,0,0.0,426,0.003,0.021,0.9732,
+sensor_249,"Sensor signal, column 249 of the original file (meaning and unit not published)",number,0,0.0,23,0.0,0.0,0.4138,
+sensor_250,"Sensor signal, column 250 of the original file (meaning and unit not published)",number,0,0.0,1566,21.0107,103.0936,1119.7042,
+sensor_251,"Sensor signal, column 251 of the original file (meaning and unit not published)",number,0,0.0,143,0.0003,0.001,0.9909,
+sensor_252,"Sensor signal, column 252 of the original file (meaning and unit not published)",number,0,0.0,1533,0.7673,2.8646,2549.9885,
+sensor_253,"Sensor signal, column 253 of the original file (meaning and unit not published)",number,24,1.5,442,0.0094,0.0308,0.4517,
+sensor_254,"Sensor signal, column 254 of the original file (meaning and unit not published)",number,0,0.0,291,0.0017,0.015,0.0787,
+sensor_255,"Sensor signal, column 255 of the original file (meaning and unit not published)",number,0,0.0,1317,0.1269,0.4051,0.9255,
+sensor_256,"Sensor signal, column 256 of the original file (meaning and unit not published)",number,9,0.6,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_257,"Sensor signal, column 257 of the original file (meaning and unit not published)",number,9,0.6,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_258,"Sensor signal, column 258 of the original file (meaning and unit not published)",number,9,0.6,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_259,"Sensor signal, column 259 of the original file (meaning and unit not published)",number,9,0.6,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_260,"Sensor signal, column 260 of the original file (meaning and unit not published)",number,9,0.6,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_261,"Sensor signal, column 261 of the original file (meaning and unit not published)",number,9,0.6,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_262,"Sensor signal, column 262 of the original file (meaning and unit not published)",number,9,0.6,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_263,"Sensor signal, column 263 of the original file (meaning and unit not published)",number,9,0.6,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_264,"Sensor signal, column 264 of the original file (meaning and unit not published)",number,9,0.6,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_265,"Sensor signal, column 265 of the original file (meaning and unit not published)",number,9,0.6,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_266,"Sensor signal, column 266 of the original file (meaning and unit not published)",number,9,0.6,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_267,"Sensor signal, column 267 of the original file (meaning and unit not published)",number,8,0.5,291,0.0198,0.0706,0.1578,
+sensor_268,"Sensor signal, column 268 of the original file (meaning and unit not published)",number,8,0.5,333,6.098,17.977,40.855,
+sensor_269,"Sensor signal, column 269 of the original file (meaning and unit not published)",number,8,0.5,330,1.3017,3.7035,10.1529,
+sensor_270,"Sensor signal, column 270 of the original file (meaning and unit not published)",number,5,0.3,599,15.5471,28.7735,158.526,
+sensor_271,"Sensor signal, column 271 of the original file (meaning and unit not published)",number,6,0.4,1559,10.4015,45.6765,132.6479,
+sensor_272,"Sensor signal, column 272 of the original file (meaning and unit not published)",number,7,0.4,1557,6.9431,40.01925,122.1174,
+sensor_273,"Sensor signal, column 273 of the original file (meaning and unit not published)",number,14,0.9,518,8.6512,19.5809,43.5737,
+sensor_274,"Sensor signal, column 274 of the original file (meaning and unit not published)",number,14,0.9,518,0.0,110.6014,659.1696,
+sensor_275,"Sensor signal, column 275 of the original file (meaning and unit not published)",number,14,0.9,458,0.0111,0.0784,3332.5964,
+sensor_276,"Sensor signal, column 276 of the original file (meaning and unit not published)",number,14,0.9,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_277,"Sensor signal, column 277 of the original file (meaning and unit not published)",number,14,0.9,512,0.5615,2.0831,32.1709,
+sensor_278,"Sensor signal, column 278 of the original file (meaning and unit not published)",number,9,0.6,22,0.0,0.0011,0.0034,
+sensor_279,"Sensor signal, column 279 of the original file (meaning and unit not published)",number,2,0.1,541,0.0107,0.0372,0.1884,
+sensor_280,"Sensor signal, column 280 of the original file (meaning and unit not published)",number,2,0.1,246,0.0073,0.0169,0.0755,
+sensor_281,"Sensor signal, column 281 of the original file (meaning and unit not published)",number,2,0.1,227,0.0069,0.0139,0.0597,
+sensor_282,"Sensor signal, column 282 of the original file (meaning and unit not published)",number,2,0.1,114,0.0016,0.0053,0.3083,
+sensor_283,"Sensor signal, column 283 of the original file (meaning and unit not published)",number,2,0.1,1515,0.505,2.658,232.8049,
+sensor_284,"Sensor signal, column 284 of the original file (meaning and unit not published)",number,3,0.2,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_285,"Sensor signal, column 285 of the original file (meaning and unit not published)",number,3,0.2,1527,0.4611,1.87515,6.8698,
+sensor_286,"Sensor signal, column 286 of the original file (meaning and unit not published)",number,3,0.2,1540,0.728,3.36005,207.0161,
+sensor_287,"Sensor signal, column 287 of the original file (meaning and unit not published)",number,3,0.2,1076,0.0513,0.13895000000000002,292.2274,
+sensor_288,"Sensor signal, column 288 of the original file (meaning and unit not published)",number,3,0.2,87,0.0012,0.0036,0.0749,
+sensor_289,"Sensor signal, column 289 of the original file (meaning and unit not published)",number,3,0.2,1522,0.396,2.5490000000000004,59.5187,
+sensor_290,"Sensor signal, column 290 of the original file (meaning and unit not published)",number,10,0.6,324,0.0416,0.0833,4.4203,
+sensor_291,"Sensor signal, column 291 of the original file (meaning and unit not published)",number,0,0.0,354,0.0038,0.0169,0.6915,
+sensor_292,"Sensor signal, column 292 of the original file (meaning and unit not published)",number,1429,91.2,92,0.0041,0.011000000000000001,0.0831,missing in more than half of the runs
+sensor_293,"Sensor signal, column 293 of the original file (meaning and unit not published)",number,1429,91.2,138,82.3233,317.8671,879.2260000000001,missing in more than half of the runs
+sensor_294,"Sensor signal, column 294 of the original file (meaning and unit not published)",number,2,0.1,1562,0.0,278.6719,3933.755,
+sensor_295,"Sensor signal, column 295 of the original file (meaning and unit not published)",number,2,0.1,1561,0.0,195.8256,2005.8744,
+sensor_296,"Sensor signal, column 296 of the original file (meaning and unit not published)",number,2,0.1,1565,0.0,1202.4121,15559.9525,
+sensor_297,"Sensor signal, column 297 of the original file (meaning and unit not published)",number,2,0.1,1559,0.0,820.0988,18520.4683,
+sensor_298,"Sensor signal, column 298 of the original file (meaning and unit not published)",number,2,0.1,725,0.0,0.0528,0.5264,
+sensor_299,"Sensor signal, column 299 of the original file (meaning and unit not published)",number,2,0.1,626,0.0,0.04,1.0312,
+sensor_300,"Sensor signal, column 300 of the original file (meaning and unit not published)",number,2,0.1,967,0.0,0.0828,1.8123,
+sensor_301,"Sensor signal, column 301 of the original file (meaning and unit not published)",number,2,0.1,1134,0.31,0.8604,5.711,
+sensor_302,"Sensor signal, column 302 of the original file (meaning and unit not published)",number,2,0.1,569,0.1118,0.3808,5.1549,
+sensor_303,"Sensor signal, column 303 of the original file (meaning and unit not published)",number,2,0.1,509,0.0108,0.0388,0.2258,
+sensor_304,"Sensor signal, column 304 of the original file (meaning and unit not published)",number,2,0.1,1105,0.0138,0.1372,0.3337,
+sensor_305,"Sensor signal, column 305 of the original file (meaning and unit not published)",number,1,0.1,314,0.1171,0.2643,0.475,
+sensor_306,"Sensor signal, column 306 of the original file (meaning and unit not published)",number,1,0.1,262,0.0034,0.0448,0.2246,
+sensor_307,"Sensor signal, column 307 of the original file (meaning and unit not published)",number,1,0.1,286,0.0549,0.1295,0.2112,
+sensor_308,"Sensor signal, column 308 of the original file (meaning and unit not published)",number,1,0.1,293,0.0913,0.21945,0.3239,
+sensor_309,"Sensor signal, column 309 of the original file (meaning and unit not published)",number,1,0.1,290,0.0549,0.1295,0.2112,
+sensor_310,"Sensor signal, column 310 of the original file (meaning and unit not published)",number,1,0.1,310,0.1809,0.3029,0.4438,
+sensor_311,"Sensor signal, column 311 of the original file (meaning and unit not published)",number,1,0.1,276,0.0328,0.0977,0.1784,
+sensor_312,"Sensor signal, column 312 of the original file (meaning and unit not published)",number,1,0.1,307,0.0224,0.1215,0.7549,
+sensor_313,"Sensor signal, column 313 of the original file (meaning and unit not published)",number,24,1.5,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_314,"Sensor signal, column 314 of the original file (meaning and unit not published)",number,24,1.5,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_315,"Sensor signal, column 315 of the original file (meaning and unit not published)",number,1,0.1,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_316,"Sensor signal, column 316 of the original file (meaning and unit not published)",number,1,0.1,1533,2.7882,5.8315,13.0958,
+sensor_317,"Sensor signal, column 317 of the original file (meaning and unit not published)",number,1,0.1,1160,0.0283,0.1634,1.0034,
+sensor_318,"Sensor signal, column 318 of the original file (meaning and unit not published)",number,1,0.1,1535,0.9848,2.8989000000000003,15.8934,
+sensor_319,"Sensor signal, column 319 of the original file (meaning and unit not published)",number,1,0.1,1550,1.6574,8.3888,20.0455,
+sensor_320,"Sensor signal, column 320 of the original file (meaning and unit not published)",number,1,0.1,550,0.0084,0.03985,0.9474,
+sensor_321,"Sensor signal, column 321 of the original file (meaning and unit not published)",number,1,0.1,1511,0.6114,2.07765,79.1515,
+sensor_322,"Sensor signal, column 322 of the original file (meaning and unit not published)",number,1,0.1,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_323,"Sensor signal, column 323 of the original file (meaning and unit not published)",number,1,0.1,1536,1.7101,5.4588,89.1917,
+sensor_324,"Sensor signal, column 324 of the original file (meaning and unit not published)",number,1,0.1,1560,2.2345,12.5045,51.8678,
+sensor_325,"Sensor signal, column 325 of the original file (meaning and unit not published)",number,1,0.1,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_326,"Sensor signal, column 326 of the original file (meaning and unit not published)",number,4,0.3,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_327,"Sensor signal, column 327 of the original file (meaning and unit not published)",number,4,0.3,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_328,"Sensor signal, column 328 of the original file (meaning and unit not published)",number,4,0.3,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_329,"Sensor signal, column 329 of the original file (meaning and unit not published)",number,4,0.3,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_330,"Sensor signal, column 330 of the original file (meaning and unit not published)",number,4,0.3,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_331,"Sensor signal, column 331 of the original file (meaning and unit not published)",number,4,0.3,313,0.0224,0.0848,1.0959,
+sensor_332,"Sensor signal, column 332 of the original file (meaning and unit not published)",number,7,0.4,1517,0.5373,2.0627000000000004,174.8944,
+sensor_333,"Sensor signal, column 333 of the original file (meaning and unit not published)",number,6,0.4,1527,2.8372,5.9801,90.5159,
+sensor_334,"Sensor signal, column 334 of the original file (meaning and unit not published)",number,6,0.4,1145,0.0282,0.1294,3.4125,
+sensor_335,"Sensor signal, column 335 of the original file (meaning and unit not published)",number,6,0.4,1526,0.7899,2.5135,172.7119,
+sensor_336,"Sensor signal, column 336 of the original file (meaning and unit not published)",number,7,0.4,1532,5.2151,9.073550000000001,214.8628,
+sensor_337,"Sensor signal, column 337 of the original file (meaning and unit not published)",number,7,0.4,1517,0.0,2.05445,38.8995,
+sensor_338,"Sensor signal, column 338 of the original file (meaning and unit not published)",number,7,0.4,1520,0.0,2.5608500000000003,196.688,
+sensor_339,"Sensor signal, column 339 of the original file (meaning and unit not published)",number,6,0.4,1543,2.2001,9.4742,197.4988,
+sensor_340,"Sensor signal, column 340 of the original file (meaning and unit not published)",number,6,0.4,761,0.0131,0.0464,5043.8789,
+sensor_341,"Sensor signal, column 341 of the original file (meaning and unit not published)",number,6,0.4,1517,0.5741,2.3773,97.7089,
+sensor_342,"Sensor signal, column 342 of the original file (meaning and unit not published)",number,6,0.4,2,0.0,0.0,0.4472,
+sensor_343,"Sensor signal, column 343 of the original file (meaning and unit not published)",number,6,0.4,1541,1.2565,6.0056,156.336,
+sensor_344,"Sensor signal, column 344 of the original file (meaning and unit not published)",number,6,0.4,1551,2.056,23.2147,59.3241,
+sensor_345,"Sensor signal, column 345 of the original file (meaning and unit not published)",number,794,50.7,767,1.7694,5.567,257.0106,missing in more than half of the runs
+sensor_346,"Sensor signal, column 346 of the original file (meaning and unit not published)",number,794,50.7,762,1.0177,3.0464,187.7589,missing in more than half of the runs
+sensor_347,"Sensor signal, column 347 of the original file (meaning and unit not published)",number,6,0.4,2,0.0,0.0,13.9147,
+sensor_348,"Sensor signal, column 348 of the original file (meaning and unit not published)",number,24,1.5,357,0.0103,0.0226,0.22,
+sensor_349,"Sensor signal, column 349 of the original file (meaning and unit not published)",number,24,1.5,373,0.001,0.024,0.1339,
+sensor_350,"Sensor signal, column 350 of the original file (meaning and unit not published)",number,24,1.5,435,0.0029,0.0188,0.2914,
+sensor_351,"Sensor signal, column 351 of the original file (meaning and unit not published)",number,24,1.5,499,0.002,0.0253,0.6188,
+sensor_352,"Sensor signal, column 352 of the original file (meaning and unit not published)",number,24,1.5,354,0.0056,0.022000000000000002,0.1429,
+sensor_353,"Sensor signal, column 353 of the original file (meaning and unit not published)",number,24,1.5,563,0.0026,0.0421,0.1535,
+sensor_354,"Sensor signal, column 354 of the original file (meaning and unit not published)",number,24,1.5,486,0.004,0.0442,0.1344,
+sensor_355,"Sensor signal, column 355 of the original file (meaning and unit not published)",number,24,1.5,572,0.0038,0.0294,0.2789,
+sensor_356,"Sensor signal, column 356 of the original file (meaning and unit not published)",number,1,0.1,1473,0.3796,1.2553,2.8348,
+sensor_357,"Sensor signal, column 357 of the original file (meaning and unit not published)",number,12,0.8,28,0.0003,0.0009,0.0052,
+sensor_358,"Sensor signal, column 358 of the original file (meaning and unit not published)",number,1341,85.6,20,0.0017,0.0024,0.0047,missing in more than half of the runs
+sensor_359,"Sensor signal, column 359 of the original file (meaning and unit not published)",number,0,0.0,215,0.0076,0.0196,0.0888,
+sensor_360,"Sensor signal, column 360 of the original file (meaning and unit not published)",number,0,0.0,97,0.0001,0.0007,0.409,
+sensor_361,"Sensor signal, column 361 of the original file (meaning and unit not published)",number,0,0.0,972,10.7204,39.6961,547.1722,
+sensor_362,"Sensor signal, column 362 of the original file (meaning and unit not published)",number,51,3.3,389,0.0028,0.0125,0.4163,
+sensor_363,"Sensor signal, column 363 of the original file (meaning and unit not published)",number,51,3.3,1516,60.9882,309.83164999999997,1072.2031,
+sensor_364,"Sensor signal, column 364 of the original file (meaning and unit not published)",number,6,0.4,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_365,"Sensor signal, column 365 of the original file (meaning and unit not published)",number,2,0.1,120,0.0017,0.0046,0.0368,
+sensor_366,"Sensor signal, column 366 of the original file (meaning and unit not published)",number,2,0.1,107,0.002,0.0043,0.0392,
+sensor_367,"Sensor signal, column 367 of the original file (meaning and unit not published)",number,6,0.4,113,0.0,0.0032,0.0357,
+sensor_368,"Sensor signal, column 368 of the original file (meaning and unit not published)",number,6,0.4,97,0.0,0.0028,0.0334,
+sensor_369,"Sensor signal, column 369 of the original file (meaning and unit not published)",number,6,0.4,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_370,"Sensor signal, column 370 of the original file (meaning and unit not published)",number,6,0.4,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_371,"Sensor signal, column 371 of the original file (meaning and unit not published)",number,6,0.4,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_372,"Sensor signal, column 372 of the original file (meaning and unit not published)",number,6,0.4,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_373,"Sensor signal, column 373 of the original file (meaning and unit not published)",number,6,0.4,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_374,"Sensor signal, column 374 of the original file (meaning and unit not published)",number,6,0.4,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_375,"Sensor signal, column 375 of the original file (meaning and unit not published)",number,6,0.4,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_376,"Sensor signal, column 376 of the original file (meaning and unit not published)",number,2,0.1,36,0.0004,0.0016,0.0082,
+sensor_377,"Sensor signal, column 377 of the original file (meaning and unit not published)",number,2,0.1,31,0.0004,0.0015,0.0077,
+sensor_378,"Sensor signal, column 378 of the original file (meaning and unit not published)",number,6,0.4,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_379,"Sensor signal, column 379 of the original file (meaning and unit not published)",number,6,0.4,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_380,"Sensor signal, column 380 of the original file (meaning and unit not published)",number,6,0.4,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_381,"Sensor signal, column 381 of the original file (meaning and unit not published)",number,6,0.4,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_382,"Sensor signal, column 382 of the original file (meaning and unit not published)",number,1018,65.0,29,0.0001,0.0005,0.6271,missing in more than half of the runs
+sensor_383,"Sensor signal, column 383 of the original file (meaning and unit not published)",number,1018,65.0,525,0.0875,0.3726,30.9982,missing in more than half of the runs
+sensor_384,"Sensor signal, column 384 of the original file (meaning and unit not published)",number,1018,65.0,536,0.3383,1.1063,74.8445,missing in more than half of the runs
+sensor_385,"Sensor signal, column 385 of the original file (meaning and unit not published)",number,715,45.6,232,0.0,0.0068,0.2073,
+sensor_386,"Sensor signal, column 386 of the original file (meaning and unit not published)",number,0,0.0,191,0.0008,0.0068,0.3068,
+sensor_387,"Sensor signal, column 387 of the original file (meaning and unit not published)",number,0,0.0,22,0.0,0.0,0.1309,
+sensor_388,"Sensor signal, column 388 of the original file (meaning and unit not published)",number,0,0.0,1564,6.3101,32.5307,348.8293,
+sensor_389,"Sensor signal, column 389 of the original file (meaning and unit not published)",number,0,0.0,92,0.0001,0.0003,0.3127,
+sensor_390,"Sensor signal, column 390 of the original file (meaning and unit not published)",number,0,0.0,1458,0.3046,0.8773,805.3936,
+sensor_391,"Sensor signal, column 391 of the original file (meaning and unit not published)",number,24,1.5,183,0.0031,0.0102,0.1375,
+sensor_392,"Sensor signal, column 392 of the original file (meaning and unit not published)",number,0,0.0,109,0.0005,0.0049,0.0229,
+sensor_393,"Sensor signal, column 393 of the original file (meaning and unit not published)",number,0,0.0,953,0.0342,0.1339,0.2994,
+sensor_394,"Sensor signal, column 394 of the original file (meaning and unit not published)",number,9,0.6,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_395,"Sensor signal, column 395 of the original file (meaning and unit not published)",number,9,0.6,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_396,"Sensor signal, column 396 of the original file (meaning and unit not published)",number,9,0.6,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_397,"Sensor signal, column 397 of the original file (meaning and unit not published)",number,9,0.6,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_398,"Sensor signal, column 398 of the original file (meaning and unit not published)",number,9,0.6,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_399,"Sensor signal, column 399 of the original file (meaning and unit not published)",number,9,0.6,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_400,"Sensor signal, column 400 of the original file (meaning and unit not published)",number,9,0.6,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_401,"Sensor signal, column 401 of the original file (meaning and unit not published)",number,9,0.6,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_402,"Sensor signal, column 402 of the original file (meaning and unit not published)",number,9,0.6,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_403,"Sensor signal, column 403 of the original file (meaning and unit not published)",number,9,0.6,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_404,"Sensor signal, column 404 of the original file (meaning and unit not published)",number,9,0.6,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_405,"Sensor signal, column 405 of the original file (meaning and unit not published)",number,8,0.5,228,0.0062,0.0239,0.0514,
+sensor_406,"Sensor signal, column 406 of the original file (meaning and unit not published)",number,8,0.5,335,2.0545,5.9201,14.7277,
+sensor_407,"Sensor signal, column 407 of the original file (meaning and unit not published)",number,8,0.5,331,0.424,1.2397,3.3128,
+sensor_408,"Sensor signal, column 408 of the original file (meaning and unit not published)",number,5,0.3,593,2.7378,4.9224499999999995,44.31,
+sensor_409,"Sensor signal, column 409 of the original file (meaning and unit not published)",number,6,0.4,1548,1.2163,4.4897,9.5765,
+sensor_410,"Sensor signal, column 410 of the original file (meaning and unit not published)",number,7,0.4,1545,0.7342,4.732749999999999,13.8071,
+sensor_411,"Sensor signal, column 411 of the original file (meaning and unit not published)",number,14,0.9,509,0.9609,2.5481,6.215,
+sensor_412,"Sensor signal, column 412 of the original file (meaning and unit not published)",number,14,0.9,518,0.0,26.1569,128.2816,
+sensor_413,"Sensor signal, column 413 of the original file (meaning and unit not published)",number,14,0.9,518,4.0416,20.2551,899.1189999999999,
+sensor_414,"Sensor signal, column 414 of the original file (meaning and unit not published)",number,14,0.9,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_415,"Sensor signal, column 415 of the original file (meaning and unit not published)",number,14,0.9,513,1.534,6.1766,116.8615,
+sensor_416,"Sensor signal, column 416 of the original file (meaning and unit not published)",number,9,0.6,510,0.0,3.234,9.69,
+sensor_417,"Sensor signal, column 417 of the original file (meaning and unit not published)",number,2,0.1,1551,2.1531,7.3956,39.0376,
+sensor_418,"Sensor signal, column 418 of the original file (meaning and unit not published)",number,2,0.1,1051,0.0,302.1776,999.316,
+sensor_419,"Sensor signal, column 419 of the original file (meaning and unit not published)",number,2,0.1,851,0.0,272.4487,998.6813,
+sensor_420,"Sensor signal, column 420 of the original file (meaning and unit not published)",number,2,0.1,1514,0.4411,1.6451,111.4956,
+sensor_421,"Sensor signal, column 421 of the original file (meaning and unit not published)",number,2,0.1,1534,0.7217,3.9431,273.0952,
+sensor_422,"Sensor signal, column 422 of the original file (meaning and unit not published)",number,3,0.2,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_423,"Sensor signal, column 423 of the original file (meaning and unit not published)",number,3,0.2,1563,23.02,69.90545,424.2152,
+sensor_424,"Sensor signal, column 424 of the original file (meaning and unit not published)",number,3,0.2,1529,0.4866,2.6671,103.1809,
+sensor_425,"Sensor signal, column 425 of the original file (meaning and unit not published)",number,3,0.2,1540,1.4666,4.7644,898.6085,
+sensor_426,"Sensor signal, column 426 of the original file (meaning and unit not published)",number,3,0.2,1481,0.3632,1.1353,24.9904,
+sensor_427,"Sensor signal, column 427 of the original file (meaning and unit not published)",number,3,0.2,1538,0.6637,3.94145,113.223,
+sensor_428,"Sensor signal, column 428 of the original file (meaning and unit not published)",number,10,0.6,404,1.1198,2.5341,118.7533,
+sensor_429,"Sensor signal, column 429 of the original file (meaning and unit not published)",number,0,0.0,1542,0.7837,3.4538,186.6164,
+sensor_430,"Sensor signal, column 430 of the original file (meaning and unit not published)",number,2,0.1,1551,0.0,11.1056,400.0,
+sensor_431,"Sensor signal, column 431 of the original file (meaning and unit not published)",number,2,0.1,1553,0.0,16.381,400.0,
+sensor_432,"Sensor signal, column 432 of the original file (meaning and unit not published)",number,2,0.1,1503,0.0,57.9693,994.2857,
+sensor_433,"Sensor signal, column 433 of the original file (meaning and unit not published)",number,2,0.1,1371,0.0,151.1156,995.7447,
+sensor_434,"Sensor signal, column 434 of the original file (meaning and unit not published)",number,2,0.1,1537,0.0,10.1977,400.0,
+sensor_435,"Sensor signal, column 435 of the original file (meaning and unit not published)",number,2,0.1,1524,0.0,4.5511,400.0,
+sensor_436,"Sensor signal, column 436 of the original file (meaning and unit not published)",number,2,0.1,1539,0.0,2.7643,400.0,
+sensor_437,"Sensor signal, column 437 of the original file (meaning and unit not published)",number,2,0.1,1495,1.1568,3.7809,32.274,
+sensor_438,"Sensor signal, column 438 of the original file (meaning and unit not published)",number,2,0.1,967,0.0,49.0909,851.6129,
+sensor_439,"Sensor signal, column 439 of the original file (meaning and unit not published)",number,2,0.1,1550,14.1206,65.4378,657.7621,
+sensor_440,"Sensor signal, column 440 of the original file (meaning and unit not published)",number,2,0.1,1557,1.0973,12.0859,33.058,
+sensor_441,"Sensor signal, column 441 of the original file (meaning and unit not published)",number,1,0.1,325,0.3512,0.8076,1.2771,
+sensor_442,"Sensor signal, column 442 of the original file (meaning and unit not published)",number,1,0.1,335,0.0974,1.2645499999999998,5.1317,
+sensor_443,"Sensor signal, column 443 of the original file (meaning and unit not published)",number,1,0.1,330,0.2169,0.6435,1.0851,
+sensor_444,"Sensor signal, column 444 of the original file (meaning and unit not published)",number,1,0.1,325,0.3336,0.9027000000000001,1.3511,
+sensor_445,"Sensor signal, column 445 of the original file (meaning and unit not published)",number,1,0.1,329,0.3086,0.6511,1.1087,
+sensor_446,"Sensor signal, column 446 of the original file (meaning and unit not published)",number,1,0.1,338,0.6968,1.1638,1.7639,
+sensor_447,"Sensor signal, column 447 of the original file (meaning and unit not published)",number,1,0.1,317,0.0846,0.2797,0.5085,
+sensor_448,"Sensor signal, column 448 of the original file (meaning and unit not published)",number,1,0.1,326,0.0399,0.2512,1.4754,
+sensor_449,"Sensor signal, column 449 of the original file (meaning and unit not published)",number,24,1.5,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_450,"Sensor signal, column 450 of the original file (meaning and unit not published)",number,24,1.5,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_451,"Sensor signal, column 451 of the original file (meaning and unit not published)",number,1,0.1,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_452,"Sensor signal, column 452 of the original file (meaning and unit not published)",number,1,0.1,1518,2.6709,5.27145,13.9776,
+sensor_453,"Sensor signal, column 453 of the original file (meaning and unit not published)",number,1,0.1,1550,0.9037,5.2271,34.4902,
+sensor_454,"Sensor signal, column 454 of the original file (meaning and unit not published)",number,1,0.1,1555,2.3294,7.4249,42.0703,
+sensor_455,"Sensor signal, column 455 of the original file (meaning and unit not published)",number,1,0.1,1527,0.6948,3.7245,10.184,
+sensor_456,"Sensor signal, column 456 of the original file (meaning and unit not published)",number,1,0.1,1551,3.0489,11.3509,232.1258,
+sensor_457,"Sensor signal, column 457 of the original file (meaning and unit not published)",number,1,0.1,1547,1.4428,4.79335,164.1093,
+sensor_458,"Sensor signal, column 458 of the original file (meaning and unit not published)",number,1,0.1,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_459,"Sensor signal, column 459 of the original file (meaning and unit not published)",number,1,0.1,1518,0.991,2.83035,47.7772,
+sensor_460,"Sensor signal, column 460 of the original file (meaning and unit not published)",number,1,0.1,1564,7.9534,26.16785,149.3851,
+sensor_461,"Sensor signal, column 461 of the original file (meaning and unit not published)",number,1,0.1,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_462,"Sensor signal, column 462 of the original file (meaning and unit not published)",number,4,0.3,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_463,"Sensor signal, column 463 of the original file (meaning and unit not published)",number,4,0.3,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_464,"Sensor signal, column 464 of the original file (meaning and unit not published)",number,4,0.3,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_465,"Sensor signal, column 465 of the original file (meaning and unit not published)",number,4,0.3,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_466,"Sensor signal, column 466 of the original file (meaning and unit not published)",number,4,0.3,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_467,"Sensor signal, column 467 of the original file (meaning and unit not published)",number,4,0.3,417,1.7163,5.645,109.0074,
+sensor_468,"Sensor signal, column 468 of the original file (meaning and unit not published)",number,7,0.4,1317,0.0,150.3401,999.877,
+sensor_469,"Sensor signal, column 469 of the original file (meaning and unit not published)",number,6,0.4,1514,2.6009,5.4724,77.8007,
+sensor_470,"Sensor signal, column 470 of the original file (meaning and unit not published)",number,6,0.4,1547,0.8325,4.0611,87.1347,
+sensor_471,"Sensor signal, column 471 of the original file (meaning and unit not published)",number,6,0.4,1552,2.4026,7.396,212.6557,
+sensor_472,"Sensor signal, column 472 of the original file (meaning and unit not published)",number,7,0.4,1560,11.4997,138.25515000000001,492.7718,
+sensor_473,"Sensor signal, column 473 of the original file (meaning and unit not published)",number,7,0.4,1558,0.0,34.24675,358.9504,
+sensor_474,"Sensor signal, column 474 of the original file (meaning and unit not published)",number,7,0.4,1559,0.0,32.820049999999995,415.4355,
+sensor_475,"Sensor signal, column 475 of the original file (meaning and unit not published)",number,6,0.4,1526,1.1011,4.2762,79.1162,
+sensor_476,"Sensor signal, column 476 of the original file (meaning and unit not published)",number,6,0.4,1559,0.0,15.9738,274.8871,
+sensor_477,"Sensor signal, column 477 of the original file (meaning and unit not published)",number,6,0.4,1537,1.6872,5.2422,289.8264,
+sensor_478,"Sensor signal, column 478 of the original file (meaning and unit not published)",number,6,0.4,2,0.0,0.0,200.0,
+sensor_479,"Sensor signal, column 479 of the original file (meaning and unit not published)",number,6,0.4,1507,0.6459,3.1845,63.3336,
+sensor_480,"Sensor signal, column 480 of the original file (meaning and unit not published)",number,6,0.4,1560,8.8406,70.4345,221.9747,
+sensor_481,"Sensor signal, column 481 of the original file (meaning and unit not published)",number,6,0.4,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_482,"Sensor signal, column 482 of the original file (meaning and unit not published)",number,24,1.5,1062,0.0,293.5185,999.4135,
+sensor_483,"Sensor signal, column 483 of the original file (meaning and unit not published)",number,24,1.5,1402,0.0,148.3175,989.4737,
+sensor_484,"Sensor signal, column 484 of the original file (meaning and unit not published)",number,24,1.5,1324,0.0,138.7755,996.8586,
+sensor_485,"Sensor signal, column 485 of the original file (meaning and unit not published)",number,24,1.5,1358,0.0,112.9534,994.0,
+sensor_486,"Sensor signal, column 486 of the original file (meaning and unit not published)",number,24,1.5,1039,0.0,249.92700000000002,999.4911,
+sensor_487,"Sensor signal, column 487 of the original file (meaning and unit not published)",number,24,1.5,1199,0.0,112.2755,995.7447,
+sensor_488,"Sensor signal, column 488 of the original file (meaning and unit not published)",number,24,1.5,1314,0.0,348.5294,997.5186,
+sensor_489,"Sensor signal, column 489 of the original file (meaning and unit not published)",number,24,1.5,1344,0.0,219.4872,994.0035,
+sensor_490,"Sensor signal, column 490 of the original file (meaning and unit not published)",number,1,0.1,1562,13.7225,48.55745,142.8436,
+sensor_491,"Sensor signal, column 491 of the original file (meaning and unit not published)",number,12,0.8,472,0.5558,2.2508,12.7698,
+sensor_492,"Sensor signal, column 492 of the original file (meaning and unit not published)",number,1341,85.6,226,4.8882,8.00895,21.0443,missing in more than half of the runs
+sensor_493,"Sensor signal, column 493 of the original file (meaning and unit not published)",number,0,0.0,572,0.833,2.5291,9.4024,
+sensor_494,"Sensor signal, column 494 of the original file (meaning and unit not published)",number,0,0.0,894,0.0342,0.2325,127.5728,
+sensor_495,"Sensor signal, column 495 of the original file (meaning and unit not published)",number,0,0.0,964,1.7719999999999998,6.6079,107.6926,
+sensor_496,"Sensor signal, column 496 of the original file (meaning and unit not published)",number,51,3.3,1510,4.8135,22.0391,219.6436,
+sensor_497,"Sensor signal, column 497 of the original file (meaning and unit not published)",number,51,3.3,1509,1.9496,10.90655,40.2818,
+sensor_498,"Sensor signal, column 498 of the original file (meaning and unit not published)",number,6,0.4,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_499,"Sensor signal, column 499 of the original file (meaning and unit not published)",number,2,0.1,703,0.0,0.0,1000.0,
+sensor_500,"Sensor signal, column 500 of the original file (meaning and unit not published)",number,2,0.1,648,0.0,0.0,999.2337,
+sensor_501,"Sensor signal, column 501 of the original file (meaning and unit not published)",number,6,0.4,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_502,"Sensor signal, column 502 of the original file (meaning and unit not published)",number,6,0.4,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_503,"Sensor signal, column 503 of the original file (meaning and unit not published)",number,6,0.4,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_504,"Sensor signal, column 504 of the original file (meaning and unit not published)",number,6,0.4,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_505,"Sensor signal, column 505 of the original file (meaning and unit not published)",number,6,0.4,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_506,"Sensor signal, column 506 of the original file (meaning and unit not published)",number,6,0.4,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_507,"Sensor signal, column 507 of the original file (meaning and unit not published)",number,6,0.4,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_508,"Sensor signal, column 508 of the original file (meaning and unit not published)",number,6,0.4,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_509,"Sensor signal, column 509 of the original file (meaning and unit not published)",number,6,0.4,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_510,"Sensor signal, column 510 of the original file (meaning and unit not published)",number,2,0.1,1498,0.0,46.9861,451.4851,
+sensor_511,"Sensor signal, column 511 of the original file (meaning and unit not published)",number,2,0.1,586,0.0,0.0,1000.0,
+sensor_512,"Sensor signal, column 512 of the original file (meaning and unit not published)",number,6,0.4,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_513,"Sensor signal, column 513 of the original file (meaning and unit not published)",number,6,0.4,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_514,"Sensor signal, column 514 of the original file (meaning and unit not published)",number,6,0.4,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_515,"Sensor signal, column 515 of the original file (meaning and unit not published)",number,6,0.4,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_516,"Sensor signal, column 516 of the original file (meaning and unit not published)",number,1018,65.0,498,0.0287,0.1747,252.8604,missing in more than half of the runs
+sensor_517,"Sensor signal, column 517 of the original file (meaning and unit not published)",number,1018,65.0,543,0.28800000000000003,1.1543,113.2758,missing in more than half of the runs
+sensor_518,"Sensor signal, column 518 of the original file (meaning and unit not published)",number,1018,65.0,542,0.4674,1.5891,111.3495,missing in more than half of the runs
+sensor_519,"Sensor signal, column 519 of the original file (meaning and unit not published)",number,715,45.6,836,0.0,5.83295,184.3488,
+sensor_520,"Sensor signal, column 520 of the original file (meaning and unit not published)",number,0,0.0,1536,0.3121,2.221,111.7365,
+sensor_521,"Sensor signal, column 521 of the original file (meaning and unit not published)",number,0,0.0,9,0.0,0.0,1000.0,
+sensor_522,"Sensor signal, column 522 of the original file (meaning and unit not published)",number,0,0.0,1562,2.6811,13.7426,137.9838,
+sensor_523,"Sensor signal, column 523 of the original file (meaning and unit not published)",number,0,0.0,1040,0.0258,0.1,111.333,
+sensor_524,"Sensor signal, column 524 of the original file (meaning and unit not published)",number,0,0.0,1543,1.3104,4.8771,818.0005,
+sensor_525,"Sensor signal, column 525 of the original file (meaning and unit not published)",number,24,1.5,1526,1.54,5.1342,80.0406,
+sensor_526,"Sensor signal, column 526 of the original file (meaning and unit not published)",number,0,0.0,1514,0.1705,1.5501,8.2037,
+sensor_527,"Sensor signal, column 527 of the original file (meaning and unit not published)",number,0,0.0,1549,2.17,6.4108,14.4479,
+sensor_528,"Sensor signal, column 528 of the original file (meaning and unit not published)",number,9,0.6,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_529,"Sensor signal, column 529 of the original file (meaning and unit not published)",number,9,0.6,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_530,"Sensor signal, column 530 of the original file (meaning and unit not published)",number,9,0.6,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_531,"Sensor signal, column 531 of the original file (meaning and unit not published)",number,9,0.6,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_532,"Sensor signal, column 532 of the original file (meaning and unit not published)",number,9,0.6,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_533,"Sensor signal, column 533 of the original file (meaning and unit not published)",number,9,0.6,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_534,"Sensor signal, column 534 of the original file (meaning and unit not published)",number,9,0.6,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_535,"Sensor signal, column 535 of the original file (meaning and unit not published)",number,9,0.6,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_536,"Sensor signal, column 536 of the original file (meaning and unit not published)",number,9,0.6,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_537,"Sensor signal, column 537 of the original file (meaning and unit not published)",number,9,0.6,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_538,"Sensor signal, column 538 of the original file (meaning and unit not published)",number,9,0.6,1,0.0,0.0,0.0,constant: one value whenever recorded
+sensor_539,"Sensor signal, column 539 of the original file (meaning and unit not published)",number,8,0.5,333,0.8516,3.0548,6.5803,
+sensor_540,"Sensor signal, column 540 of the original file (meaning and unit not published)",number,8,0.5,336,0.6144,1.7855,4.0825,
+sensor_541,"Sensor signal, column 541 of the original file (meaning and unit not published)",number,8,0.5,336,3.2761,9.4593,25.7792,
+sensor_542,"Sensor signal, column 542 of the original file (meaning and unit not published)",number,2,0.1,102,0.1053,0.1096,0.1184,
+sensor_543,"Sensor signal, column 543 of the original file (meaning and unit not published)",number,2,0.1,71,0.0051,0.0078,0.024,
+sensor_544,"Sensor signal, column 544 of the original file (meaning and unit not published)",number,2,0.1,21,0.0016,0.0026,0.0047,
+sensor_545,"Sensor signal, column 545 of the original file (meaning and unit not published)",number,2,0.1,273,4.4294,7.1160000000000005,21.0443,
+sensor_546,"Sensor signal, column 546 of the original file (meaning and unit not published)",number,260,16.6,1047,0.4444,0.9111,3.9786,
+sensor_547,"Sensor signal, column 547 of the original file (meaning and unit not published)",number,260,16.6,1023,372.82199999999995,403.12199999999996,421.702,
+sensor_548,"Sensor signal, column 548 of the original file (meaning and unit not published)",number,260,16.6,964,71.038,74.084,83.72,
+sensor_549,"Sensor signal, column 549 of the original file (meaning and unit not published)",number,260,16.6,1048,0.0446,0.47100000000000003,7.0656,
+sensor_550,"Sensor signal, column 550 of the original file (meaning and unit not published)",number,260,16.6,747,6.11,16.34,131.68,
+sensor_551,"Sensor signal, column 551 of the original file (meaning and unit not published)",number,260,16.6,213,0.12,1.15,39.33,
+sensor_552,"Sensor signal, column 552 of the original file (meaning and unit not published)",number,260,16.6,973,0.0187,0.1979,2.7182,
+sensor_553,"Sensor signal, column 553 of the original file (meaning and unit not published)",number,260,16.6,1077,2.786,7.4279,56.9303,
+sensor_554,"Sensor signal, column 554 of the original file (meaning and unit not published)",number,260,16.6,1000,0.052000000000000005,0.4789,17.4781,
+sensor_555,"Sensor signal, column 555 of the original file (meaning and unit not published)",number,260,16.6,1085,4.8269,54.4417,303.55,
+sensor_556,"Sensor signal, column 556 of the original file (meaning and unit not published)",number,260,16.6,1070,1.4967,4.0671,35.3198,
+sensor_557,"Sensor signal, column 557 of the original file (meaning and unit not published)",number,260,16.6,1062,0.1646,1.5298,54.2917,
+sensor_558,"Sensor signal, column 558 of the original file (meaning and unit not published)",number,1,0.1,365,0.8919,0.9727,1.5121,
+sensor_559,"Sensor signal, column 559 of the original file (meaning and unit not published)",number,1,0.1,399,0.0699,0.2909,1.0737,
+sensor_560,"Sensor signal, column 560 of the original file (meaning and unit not published)",number,1,0.1,345,0.0177,0.0592,0.4457,
+sensor_561,"Sensor signal, column 561 of the original file (meaning and unit not published)",number,1,0.1,414,7.2369,29.73115,101.1146,
+sensor_562,"Sensor signal, column 562 of the original file (meaning and unit not published)",number,273,17.4,873,242.28599999999997,264.272,311.404,
+sensor_563,"Sensor signal, column 563 of the original file (meaning and unit not published)",number,273,17.4,785,0.3049,0.651,1.2988,
+sensor_564,"Sensor signal, column 564 of the original file (meaning and unit not published)",number,273,17.4,581,0.97,5.16,32.58,
+sensor_565,"Sensor signal, column 565 of the original file (meaning and unit not published)",number,273,17.4,753,0.0224,0.11954999999999999,0.6892,
+sensor_566,"Sensor signal, column 566 of the original file (meaning and unit not published)",number,273,17.4,887,0.4122,2.15045,14.0141,
+sensor_567,"Sensor signal, column 567 of the original file (meaning and unit not published)",number,273,17.4,619,0.0091,0.04865,0.2932,
+sensor_568,"Sensor signal, column 568 of the original file (meaning and unit not published)",number,273,17.4,887,0.3706,1.9997,12.7462,
+sensor_569,"Sensor signal, column 569 of the original file (meaning and unit not published)",number,273,17.4,897,3.2504,16.98835,84.8024,
+sensor_570,"Sensor signal, column 570 of the original file (meaning and unit not published)",number,0,0.0,814,317.1964,532.3982,589.5082,
+sensor_571,"Sensor signal, column 571 of the original file (meaning and unit not published)",number,0,0.0,811,0.9802,2.1186,2.7395,
+sensor_572,"Sensor signal, column 572 of the original file (meaning and unit not published)",number,0,0.0,518,3.54,8.65,454.56,
+sensor_573,"Sensor signal, column 573 of the original file (meaning and unit not published)",number,0,0.0,754,0.0667,0.2934,2.1967,
+sensor_574,"Sensor signal, column 574 of the original file (meaning and unit not published)",number,0,0.0,830,1.0395,2.9758,170.0204,
+sensor_575,"Sensor signal, column 575 of the original file (meaning and unit not published)",number,0,0.0,599,0.023,0.0895,0.5502,
+sensor_576,"Sensor signal, column 576 of the original file (meaning and unit not published)",number,0,0.0,820,0.6636,1.6245,90.4235,
+sensor_577,"Sensor signal, column 577 of the original file (meaning and unit not published)",number,0,0.0,851,4.582,13.8179,96.9601,
+sensor_578,"Sensor signal, column 578 of the original file (meaning and unit not published)",number,949,60.6,322,-0.0169,0.0204,0.1028,missing in more than half of the runs
+sensor_579,"Sensor signal, column 579 of the original file (meaning and unit not published)",number,949,60.6,260,0.0032,0.0148,0.0799,missing in more than half of the runs
+sensor_580,"Sensor signal, column 580 of the original file (meaning and unit not published)",number,949,60.6,120,0.001,0.0047,0.0286,missing in more than half of the runs
+sensor_581,"Sensor signal, column 581 of the original file (meaning and unit not published)",number,949,60.6,611,0.0,72.2889,737.3048,missing in more than half of the runs
+sensor_582,"Sensor signal, column 582 of the original file (meaning and unit not published)",number,1,0.1,171,0.4778,0.5002,0.5098,
+sensor_583,"Sensor signal, column 583 of the original file (meaning and unit not published)",number,1,0.1,227,0.006,0.0138,0.4766,
+sensor_584,"Sensor signal, column 584 of the original file (meaning and unit not published)",number,1,0.1,68,0.0017,0.0036,0.1045,
+sensor_585,"Sensor signal, column 585 of the original file (meaning and unit not published)",number,1,0.1,1502,1.1975,2.75765,99.3032,
+sensor_586,"Sensor signal, column 586 of the original file (meaning and unit not published)",number,1,0.1,322,-0.0169,0.0205,0.1028,
+sensor_587,"Sensor signal, column 587 of the original file (meaning and unit not published)",number,1,0.1,260,0.0032,0.0148,0.0799,
+sensor_588,"Sensor signal, column 588 of the original file (meaning and unit not published)",number,1,0.1,120,0.001,0.0046,0.0286,
+sensor_589,"Sensor signal, column 589 of the original file (meaning and unit not published)",number,1,0.1,611,0.0,71.9005,737.3048,
