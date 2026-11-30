@@ -26,10 +26,12 @@ This is the coursework repository of Sulaiman Malik for *Design and Analysis of 
 ## Rules for the project
 
 - The project is a factorial and response-surface study of a gradient-boosted wafer-fault classifier on the UCI SECOM data set, with ROC-AUC as the response. The proposal is `project/proposal/project-proposal.pdf`; the variables, protocol, results and open items are in `project/README.md`.
-- Analysis notebooks live in `project/notebooks/` named `NN_<topic>.ipynb` in execution order. Raw data in `project/data/raw/`, derived tables in `project/data/processed/`, figures and tables for the report in `project/results/`, report drafts in `project/report/`.
-- Every figure or table used in the report is produced by a notebook in `project/notebooks/` and saved to `project/results/`, never pasted by hand.
-- Every number quoted in the report text is read from `project/results/summary.json`, which the notebooks write; the report is regenerated with `project/report/build_report.py` and finalized with `project/report/finalize_docx.py` (system Python with the LibreOffice bridge). Edit the text in `project/report/sections.py` and the appendix in `project/report/appendix_plan.py`, not in the .docx.
-- Environment: `python -m venv .venv`, `pip install -r requirements.txt`, kernel name `secom-doe`. Model fits are cached in `project/data/processed/` and reused when the design, seeds and protocol are unchanged.
+- Keep the project at the level of a 3 ECTS course: textbook methods only, plain language for a reader who is not a machine-learning expert, no extra techniques. The detailed earlier version is in the history at commit `c0b0735`; do not bring its extras back.
+- Analysis notebooks live in `project/notebooks/` named `NN_<topic>.ipynb` in execution order (`01_organize-data` to `05_optimum-and-test`) and share `project/notebooks/helpers.py`. Raw data in `project/data/raw/` (never edited), organized data files and cached runs in `project/data/processed/`, the organized data set as `project/data/secom-organized.zip`, figures and tables in `project/results/`, the report in `project/report/`.
+- Evaluation protocol: the test runs (from 3 October 2008) are used once, at the end; every experiment scores a setting with 5-fold cross-validation on the development runs, with whole production days in one fold and all data preparation learned from the training folds only.
+- Every figure or table used in the report is produced by a notebook in `project/notebooks/` and saved to `project/results/`, never pasted by hand. All figures and tables sit in the text next to their topic; there is no appendix.
+- The report was generated once with `project/report/make_report.py` (every number read from `project/results/summary.json`, which the notebooks write) and is now edited directly in Word: `project/report/secom-doe-report.docx`. If an analysis changes after that, correct the affected numbers in the .docx by hand.
+- Environment: `python -m venv .venv`, `pip install -r requirements.txt`, kernel name `secom-doe`. Model fits are cached in `project/data/processed/*-runs.csv` and reused when the same runs are asked again; delete a file to force a rerun.
 
 ## Writing style for prose in this repository
 

@@ -77,15 +77,16 @@ The distributed notebooks were saved with Python 3.10 to 3.14. Any current Pytho
 | `project/examples/01_mof-crystal-shape-factorial.docx` | Example 1.docx | Course Documents > Project | Past report, 2014: metal-organic framework crystal shape, fractional factorial, regression, Minitab | Reference |
 | `project/examples/02_double-wall-panel-vibration.docx` | Example 2.docx | Course Documents > Project | Past report, 2014, in Dutch: double-wall panel transfer function, full course toolkit, Minitab | Reference |
 | `project/examples/03_statapult-mm-launch-factorial.docx` | Example 3.docx | Course Documents > Project | Past report, 2016-17: M&M statapult, 2^4 full and half-fraction factorial, Excel. Template of our report | Reference |
-| `project/data/raw/uci-secom.csv` | archive.zip > uci-secom.csv | none (CSV version of UCI SECOM) | 1,567 runs, 590 sensors, time stamp and pass/fail label; day and month are swapped in 604 time stamps and repaired on loading | Raw data, never edited |
-| `project/notebooks/01_data-audit.ipynb` | none (own work) | none | Data audit, time-stamp repair, time split and fail-rate tests (z, exact runs, chi-square with Monte Carlo check), sensor probability plots | Complete |
-| `project/notebooks/02_noise-study.ipynb` | none (own work) | none | Response noise at the center setting over 100 partitions, power of the design | Complete |
-| `project/notebooks/03_factorial-screening.ipynb` | none (own work) | none | 2^5 factorial with center point in 3 blocks, effects, ANOVA with and without the D-by-block interaction in the error, Lenth's method, regression, half and quarter fractions, leaves actually grown | Complete |
-| `project/notebooks/04_one-factor-study.ipynb` | none (own work) | none | Sensors kept at 6 levels: error bars, box plots, two- and multi-sample tests, regression with CI and PI | Complete |
-| `project/notebooks/05_response-surface.ipynb` | none (own work) | none | Steepest ascent, face-centered CCD, second-order model, canonical analysis, optimum and its stability across partitions | Complete |
-| `project/notebooks/06_validation.ipynb` | none (own work) | none | Confirmation on fresh partitions, time-ordered holdout, refit robustness check with a two-way bootstrap | Complete |
-| `project/src/secom_doe/` | none (own work) | none | Analysis package used by the notebooks | Complete |
-| `project/report/secom-doe-report.docx` | none (own work) | none | Project report built from the results on the example 3 template; PDF copy next to it (the PDF embeds its fonts and is the copy to submit) | Draft for team review |
+| `project/data/raw/uci-secom.csv` | archive.zip > uci-secom.csv | none (CSV conversion of UCI SECOM, as distributed on Kaggle) | 1,567 runs, 590 sensors, time stamp and pass/fail label; day and month are swapped in 582 time stamps, repaired in notebook 01 | Raw data, never edited |
+| `project/data/raw/uci-secom-labels.data` | secom.zip > secom_labels.data | UCI Machine Learning Repository | Original UCI labels with day/month/year time stamps, used to check the time-stamp repair | Raw data, never edited |
+| `project/data/secom-organized.zip` | none (own work) | none | The organized data set: original file, clean file, development and test files, data dictionary and README (also unpacked in `project/data/processed/`) | Complete |
+| `project/notebooks/01_organize-data.ipynb` | none (own work) | none | Time-stamp repair checked against UCI, clear column names, 0/1 label, split at midnight before 3 October 2008, data dictionary, ZIP | Complete |
+| `project/notebooks/02_noise-check.ipynb` | none (own work) | none | Scoring scheme, center setting on 100 splits, normal, lognormal and Weibull probability plots | Complete |
+| `project/notebooks/03_factorial.ipynb` | none (own work) | none | 2^5 factorial with center point on 3 splits, effects, ANOVA with a sensors-by-split term, half fraction | Complete |
+| `project/notebooks/04_sensors-and-regression.ipynb` | none (own work) | none | Sensors kept at 6 levels: box plots with error bars, one-way ANOVA, Fisher LSD, F and two-sample t tests, regression with CI and PI | Complete |
+| `project/notebooks/05_optimum-and-test.ipynb` | none (own work) | none | Face-centered central composite design in learning rate and sensors, second-order model, optimum, paired t test on new splits, final test | Complete |
+| `project/notebooks/helpers.py` | none (own work) | none | Shared code: paths, factors, model pipeline, cross-validation with whole production days per fold | Complete |
+| `project/report/secom-doe-report.docx` | none (own work) | none | Project report on the example 3 template, every figure and table in the text; generated once by `make_report.py`, now edited in Word; PDF preview next to it | Draft for team review |
 
 ## Known defects in distributed notebooks
 
