@@ -90,7 +90,8 @@ class Report:
                 rpr.remove(lang)
             rpr.append(_el("w:lang", **{"w:val": "en-US"}))
         self.doc.styles["Normal"].font.size = Pt(10)
-        self.doc.styles["Caption"].font.color.rgb = RGBColor(0x1A, 0x1A, 0x1A)
+        cap = self.doc.styles["Caption"].font
+        cap.color.rgb, cap.name, cap.size = RGBColor(0x1A, 0x1A, 0x1A), "Univers", Pt(9)   # same font family as the body
         # Word refreshes the table of contents and the figure numbers when the file is opened
         settings = self.doc.settings.element
         settings.append(_el("w:updateFields", **{"w:val": "true"}))
@@ -148,7 +149,7 @@ class Report:
         self.page_break()
         h = self.doc.add_paragraph(style=self.doc.styles["TOC Heading"])
         r = h.add_run("Table of Contents")
-        r.bold, r.font.size, r.font.color.rgb = True, Pt(14), RGBColor(0, 0, 0)
+        r.bold, r.font.size, r.font.color.rgb, r.font.name = True, Pt(14), RGBColor(0, 0, 0), "Arial"   # like the other headings
         p = self.doc.add_paragraph(style=self.doc.styles["Normal"])
         _field(p, f'TOC \\o "{levels}" \\h \\z \\u', "Right-click here and choose Update Field to show the table of contents.")
         p.paragraph_format.space_after = Pt(12)
