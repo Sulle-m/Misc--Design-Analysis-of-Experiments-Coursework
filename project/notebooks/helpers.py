@@ -112,8 +112,9 @@ def fit_predict(s, X_train, y_train, X_new):
 
 
 def mean_leaves(s, X_train, y_train):
-    """Average number of leaves per tree after training (max leaves is only an upper limit:
-    a leaf needs at least 20 training runs, so trees can stop growing earlier)."""
+    """Average number of leaves per tree after training. Max leaves is only an upper limit: a tree
+    stops splitting when no split improves the fit, which happens early once the training runs are
+    already well fitted (and every leaf must hold at least 20 training runs)."""
     with threadpool_limits(1), warnings.catch_warnings():
         warnings.simplefilter("ignore")
         boost = make_model(s).fit(X_train, y_train).named_steps["boosting"]

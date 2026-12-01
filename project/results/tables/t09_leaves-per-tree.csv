@@ -1,5 +1,5 @@
 learning rate,max leaves,mean leaves per tree
-0.0,8,8.0
-0.0,32,31.8
+0.02,8,8.0
+0.02,32,31.8
 0.2,8,7.9
 0.2,32,13.2

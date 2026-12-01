@@ -59,7 +59,9 @@
    "max_leaves": 16,
    "n_sensors": 95,
    "fail_weight": 3.741657386773941
-  }
+  },
+  "ari_mean": 0.21360206007523316,
+  "ari_max": 0.6727189933835926
  },
  "factorial": {
   "seeds": [
@@ -424,7 +426,9 @@
    -0.03592693278611497,
    0.016830307963160925
   ],
+  "lb_320_160": -0.031320755514216606,
   "x_mean": 5.821928094887362,
+  "anova_resid_ad_p": 0.08068548632420243,
   "line": {
    "b0": 0.655807480227266,
    "b1": 0.007306728428019998,
@@ -647,6 +651,19 @@
     338
    ]
   },
+  "edges": {
+   "lr_at_fewest_trees": [
+    0.00632455532033676,
+    0.040834758893390596
+   ],
+   "fewest_trees": 59,
+   "trees_at_lowest_lr": [
+    59,
+    338
+   ],
+   "lowest_lr": 0.00632455532033676,
+   "drop_far_corner": 0.02881269706604428
+  },
   "confirm_seeds": [
    401,
    420
@@ -686,6 +703,18 @@
    }
   },
   "test_runs": 307,
-  "test_fails": 16
+  "test_fails": 16,
+  "ties": {
+   "tuned": {
+    "distinct_scores": 140,
+    "largest_tie": 97,
+    "fails_in_largest_tie": 8
+   },
+   "default": {
+    "distinct_scores": 307,
+    "largest_tie": 1,
+    "fails_in_largest_tie": 0
+   }
+  }
  }
 }
