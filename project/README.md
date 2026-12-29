@@ -78,7 +78,7 @@ Model fits are cached in `data/processed/*-runs.csv` and reused when the same ru
 | `data/processed/` | The organized data files and the cached runs of every experiment |
 | `notebooks/` | `01_organize-data` to `05_optimum-and-test` and the shared `helpers.py` |
 | `results/` | Figures, tables and `summary.json` with every number the report quotes |
-| `report/` | The report (.docx and PDF preview) and the one-time generator (`make_report.py`, `docx_tools.py`) |
+| `report/` | The report (.docx and PDF preview), a four-page study summary (`report-summary.pdf`) and the one-time generator (`make_report.py`, `docx_tools.py`) |
 
 ## Open items for the team
 

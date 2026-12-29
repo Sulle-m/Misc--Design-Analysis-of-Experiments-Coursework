@@ -84,9 +84,10 @@ The distributed notebooks were saved with Python 3.10 to 3.14. Any current Pytho
 | `project/notebooks/02_noise-check.ipynb` | none (own work) | none | Scoring scheme, center setting on 100 splits, normal, lognormal and Weibull probability plots | Complete |
 | `project/notebooks/03_factorial.ipynb` | none (own work) | none | 2^5 factorial with center point on 3 splits, effects, ANOVA with a sensors-by-split term, half fraction | Complete |
 | `project/notebooks/04_sensors-and-regression.ipynb` | none (own work) | none | Sensors kept at 6 levels: box plots with error bars, one-way ANOVA, Fisher LSD, F and two-sample t tests, regression with CI and PI | Complete |
-| `project/notebooks/05_optimum-and-test.ipynb` | none (own work) | none | Face-centered central composite design in learning rate and sensors, second-order model, optimum, paired t test on new splits, final test | Complete |
+| `project/notebooks/05_optimum-and-test.ipynb` | none (own work) | none | Face-centered central composite design in learning rate and number of trees, second-order model, optimum, paired t test on new splits, final test | Complete |
 | `project/notebooks/helpers.py` | none (own work) | none | Shared code: paths, factors, model pipeline, cross-validation with whole production days per fold | Complete |
 | `project/report/secom-doe-report.docx` | none (own work) | none | Project report on the example 3 template, every figure and table in the text; generated once by `make_report.py`, now edited in Word; PDF preview next to it | Draft for team review |
+| `project/report/report-summary.pdf` | none (own work) | none | Four-page study summary of the report that explains each concept in plain language; not part of the submission | Complete |
 
 ## Known defects in distributed notebooks
 
