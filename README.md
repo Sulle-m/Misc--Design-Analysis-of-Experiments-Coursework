@@ -88,6 +88,7 @@ The distributed notebooks were saved with Python 3.10 to 3.14. Any current Pytho
 | `project/notebooks/helpers.py` | none (own work) | none | Shared code: paths, factors, model pipeline, cross-validation with whole production days per fold | Complete |
 | `project/report/secom-doe-report.docx` | none (own work) | none | Project report on the example 3 template, every figure and table in the text; generated once by `make_report.py`, now edited in Word; PDF preview next to it | Draft for team review |
 | `project/report/report-summary.pdf` | none (own work) | none | Four-page study summary of the report that explains each concept in plain language; not part of the submission | Complete |
+| `project/report/report-glossary.pdf` | none (own work) | none | Four-page glossary of the terms, symbols and abbreviations in the report, each with its value in our study; not part of the submission | Complete |
 
 ## Known defects in distributed notebooks
 
