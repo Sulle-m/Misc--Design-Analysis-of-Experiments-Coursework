@@ -2,7 +2,7 @@
 
 Team: Sulaiman Malik and Julianne Khademian. Weight 8/20 of the course grade. Report due 31 December 2026, 23:59, through the Toledo group file exchange. Questions and feedback session after the Christmas break.
 
-**Status (30 November 2026):** the project was restarted in a simpler form, at the level of the course. The report is `report/secom-doe-report.docx` (Word, on the KU Leuven template of example report 3, every figure and table in the text) with a PDF preview next to it. It was generated once from the notebook results and is now edited by hand in Word. Section 4 was shortened there on 30 December 2026; `report/make_report.py` still writes the first, longer version, so do not run it again: it overwrites the Word file. The detailed earlier version is in the git history at commit `c0b0735`.
+**Status (30 December 2026):** the project was restarted in a simpler form on 30 November 2026, at the level of the course. The report is `report/secom-doe-report.docx` (Word, on the KU Leuven template of example report 3, every figure and table in the text) with a PDF preview next to it. It was generated once from the notebook results and is now edited by hand in Word. Section 4 was shortened there on 30 December 2026. The whole report was then checked: separate code recomputed all 1,930 fold scores and both test scores from the raw file, and the tables and the numbers in the text were recalculated. Nothing differed; the gaps found in the explanations were closed. `report/make_report.py` still writes the first, longer version, so do not run it again: it overwrites the Word file. The detailed earlier version is in the git history at commit `c0b0735`.
 
 ## Data
 
