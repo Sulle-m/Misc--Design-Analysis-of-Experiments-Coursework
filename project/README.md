@@ -2,7 +2,7 @@
 
 Team: Sulaiman Malik and Julianne Khademian. Weight 8/20 of the course grade. Report due 31 December 2026, 23:59, through the Toledo group file exchange. Questions and feedback session after the Christmas break.
 
-**Status (30 November 2026):** the project was restarted in a simpler form, at the level of the course. The report is `report/secom-doe-report.docx` (Word, on the KU Leuven template of example report 3, every figure and table in the text) with a PDF preview next to it. It was generated once from the notebook results and is now edited by hand in Word. The detailed earlier version is in the git history at commit `c0b0735`.
+**Status (30 November 2026):** the project was restarted in a simpler form, at the level of the course. The report is `report/secom-doe-report.docx` (Word, on the KU Leuven template of example report 3, every figure and table in the text) with a PDF preview next to it. It was generated once from the notebook results and is now edited by hand in Word. Section 4 was shortened there on 30 December 2026; `report/make_report.py` still writes the first, longer version, so do not run it again: it overwrites the Word file. The detailed earlier version is in the git history at commit `c0b0735`.
 
 ## Data
 
@@ -36,9 +36,9 @@ Levels are coded -1 and +1 on a log scale; the center is the geometric mean.
 |---|---|---|---|
 | E1 | Noise check | Center setting on 100 splits | Mean AUC 0.659, SD 0.023. Skewed toward low scores: the Anderson-Darling test rejects the normal (P = 0.035) and the lognormal (P = 0.012); the two-parameter Weibull fits (P = 0.24) |
 | E2 | Screening | 2^5 factorial plus center point, the same 3 splits as blocks (99 runs) | Important (significant and at least 0.01): learning rate 0.02 to 0.2 -0.018 and trees 100 to 600 -0.010, both P < 0.001. Sensors kept +0.035 but not consistent across splits (0.005, 0.066, 0.033; P = 0.19 against D x split). C, AD, BC, ABD significant but below 0.01; weight no effect; no curvature (P = 0.63). Half fraction I = ABCDE (51 runs) finds A and AD |
-| E3 | Sensors kept | 6 levels from 10 to 320, 10 runs each, every run its own split (60 runs) | One-way ANOVA F = 5.7, P < 0.001; only 10 to 20 sensors differs by more than the LSD; 160 vs 320 no gain (P = 0.77); quadratic in log2(sensors) significant (P = 0.021), peak at about 130 sensors |
+| E3 | Sensors kept | 6 levels from 10 to 320, 10 runs each, every run its own split (60 runs) | One-way ANOVA F = 5.7, P < 0.001; 10 sensors scores lower than every other level by more than the LSD (0.021); no doubling from 20 sensors on is significant; 160 vs 320 no gain (P = 0.77); quadratic in log2(sensors) significant (P = 0.021), peak at about 130 sensors |
 | E4 | Response surface | Path of steepest ascent (5 points, 3 splits), then a 3 x 3 face-centered design in learning rate and trees on 8 new splits (72 runs) | Best path point: learning rate 0.020, 146 trees. Second-order model R^2 0.78, lack of fit P = 0.37; maximum just outside the region. Tuned setting: learning rate 0.013, 59 trees, 8 leaves, 130 sensors, weight 1; predicted 0.709; flat top where learning rate x trees is small |
-| E5 | Confirmation and final test | Tuned and default on 20 new splits, then once on the test runs | Tuned 0.705 vs default 0.684: +0.020 (95% CI 0.010 to 0.030), paired t P < 0.001; the predicted 0.709 lies inside the confirmation interval. Test runs: tuned 0.522, default 0.527 (approximate intervals 0.37 to 0.67): neither is better than guessing |
+| E5 | Confirmation and final test | Tuned and default on 20 new splits, then once on the test runs | Tuned 0.705 vs default 0.684: +0.020 (95% CI 0.010 to 0.030), paired t P < 0.001; the predicted 0.709 lies inside the confirmation interval. Test runs: tuned 0.522, default 0.527 (approximate intervals 0.37 to 0.67, in notebook 05): neither is clearly better than guessing |
 
 Exact numbers are in `results/summary.json` and `results/tables/`.
 
@@ -49,7 +49,7 @@ Exact numbers are in `results/summary.json` and `results/tables/`.
 | 1 | Probability plots of a large data set (normal, lognormal, Weibull) | Notebook 02; report 4.1 |
 | 2 | Response versus one factor with error bars and box plots | Notebook 04; report 4.3 |
 | 3 | Decision making for two and multiple samples | Notebooks 04 and 05 (one-way ANOVA, Fisher LSD, F test and pooled t test, paired t test); report 4.3 and 4.6 |
-| 4 | Single and multiple regression with CI, PI and hypothesis tests | Notebook 04; report 4.4 |
+| 4 | Single and/or multiple regression with CI, PI and hypothesis tests | Notebook 04; report 4.4 |
 | 5 | Full and fractional factorial for at least four factors | Notebook 03; report 4.2 |
 | 6 | Response surface method to find the optimum | Notebook 05; report 4.5 |
 
